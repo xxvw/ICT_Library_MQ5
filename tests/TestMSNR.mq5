@@ -224,6 +224,11 @@ void OnStart()
    TestAssert(snapshot.IsReady(MSNR_STORYLINE) && !snapshot.Latest(MSNR_STORYLINE,story),
               "opposing fresh rejections on one candle do not imply a direction");
 
+   higher[1].time = snapshot.asOf;
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   TestAssert(index >= 0 && snapshot.modules[index].status == SMC_STATUS_ERROR,
+              "out-of-order future timestamp cannot mask valid closed candles");
+
    ExportMSNRFixture();
    TestFinish();
   }
