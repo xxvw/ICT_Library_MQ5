@@ -23,4 +23,20 @@ bool SmcMSNRPair(const MqlRates &first,const MqlRates &second,
    return true;
   }
 
+bool SmcMSNRLevel(const MqlRates &first,const MqlRates &second,const string symbol,
+                  const ENUM_TIMEFRAMES tf,SmcRecord &level)
+  {
+   level.Init();
+   if(!SmcMSNRPair(first,second,level.concept,level.direction)) return false;
+   level.sourceTime = first.time;
+   level.confirmedAt = SmcBarClosedAt(second.time,tf);
+   level.updatedAt = level.confirmedAt;
+   level.referencePrice = first.close;
+   level.comparisonPrice = second.open;
+   level.lower = MathMin(first.close,second.open);
+   level.upper = MathMax(first.close,second.open);
+   level.id = SmcRecordId(level.concept,symbol,tf,first.time,level.direction);
+   return true;
+  }
+
 #endif
