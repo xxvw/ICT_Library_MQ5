@@ -35,6 +35,18 @@ MSNR is off by default. Choose one row and use the column for your integration. 
 
 For EURUSD on M15, the default output is `Terminal/Common/Files/SMC_Export/EURUSD_M15.json`. Filter the reader with `--concept MSNR_STORYLINE`. A `PENDING` record marks the H4 rejection. Only `CONFIRMED` means a later M15 close broke the target level.
 
+### Train an MSNR model in Python
+
+Try the complete workflow from the repository root without MT5. The demo generates synthetic M1 and M5 candles, trains a logistic regression on 41 features and saves a JSON model and held-out predictions. Use a new directory for each run.
+
+```sh
+python -m pip install -r Python/requirements-msnr.txt
+python Python/16_msnr.py demo --output-dir data/msnr-demo
+python Python/16_msnr.py predict --model data/msnr-demo/demo.msnr.json --symbol DEMO --csv data/msnr-demo/M1.csv --higher-csv data/msnr-demo/M5.csv
+```
+
+By default, `p_up` estimates whether the close four bars later will be at least one tick higher. For your own data, use `features` or `dataset` to export CSVs, `train` to fit on closed bars and `predict` to score a CSV or an EA snapshot with its matching close. See the [Python API, target settings and time-based evaluation](docs/MSNR_PYTHON.md).
+
 ### MQL5 example with default settings
 
 For MQL5 integration, initialize a configuration and check both update success and snapshot status:
