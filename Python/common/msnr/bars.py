@@ -8,7 +8,7 @@ from math import isfinite
 
 import pandas as pd
 
-from ..data_loader import TIMEFRAME_MAP
+from ..data_loader import TIMEFRAME_MAP, _validate_frame
 
 
 def duration(timeframe: str) -> timedelta:
@@ -60,3 +60,30 @@ class MSNRConfig:
             value = getattr(self, key)
             if type(value) is not int or not 1 <= value <= limit:
                 raise ValueError(f"{key} must be an integer in [1, {limit}]")
+
+
+@dataclass(frozen=True, slots=True)
+class Bar:
+    time: pd.Timestamp
+    end: pd.Timestamp
+    open: float
+    high: float
+    low: float
+    close: float
+
+
+def normalize(bars: pd.DataFrame, timeframe: str) -> pd.DataFrame:
+    """Use sorted broker openings and compute the information cutoff."""
+    frame = _validate_frame(bars)
+    if frame["datetime"].dt.tz is not None:
+        raise ValueError("Use timezone-naive broker timestamps")
+    frame["as_of"] = closed_at(frame["datetime"], timeframe)
+    if (frame["datetime"].shift(-1) < frame["as_of"]).any():
+        raise ValueError(f"Overlapping {timeframe} candles")
+    return frame
+
+
+def candles(frame: pd.DataFrame):
+    cols = ["datetime", "as_of", "open", "high", "low", "close"]
+    for values in frame[cols].itertuples(index=False, name=None):
+        yield Bar(*values)
