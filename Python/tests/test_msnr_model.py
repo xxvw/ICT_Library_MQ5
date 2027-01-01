@@ -53,3 +53,14 @@ class ModelTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 self.path.write_text(json.dumps(raw | {key: value}))
                 MSNRModel.load(self.path)
+
+    def test_input_schema(self):
+        x = pd.DataFrame(0, index=[0], columns=FEATURE_COLUMNS)
+        for invalid in (
+            x.iloc[:, ::-1],
+            x.assign(label_up=1),
+            x.assign(story_ready=1),
+            x.assign(support_count=np.inf),
+        ):
+            with self.assertRaises(ValueError):
+                self.model.predict_proba(invalid)
