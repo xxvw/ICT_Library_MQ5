@@ -79,6 +79,13 @@ void TestSnapshotContract()
    TestAssert(SmcAppendRecord(snapshot, record), "same identity updates record");
    TestEqual(ArraySize(snapshot.records), 1, "upsert retains unique identity");
    TestAssert(snapshot.records[0].state == "TESTED", "upsert stores latest lifecycle");
+   SmcRecord latest;
+   record.id = "inactive";
+   record.active = false;
+   TestAssert(SmcAppendRecord(snapshot, record), "append a later inactive record");
+   TestAssert(snapshot.Latest(ICT_FVG,latest) && latest.id != "inactive", "active by default");
+   TestAssert(snapshot.Latest(ICT_FVG,latest,false) && latest.id == "inactive", "include inactive records");
+   TestAssert(!snapshot.Latest(ICT_MSS,latest) && latest.id == "", "miss clears stale record");
    record.lower = 1.12;
    TestAssert(!SmcAppendRecord(snapshot, record), "reversed bounds rejected");
    TestAssert(SmcSetModuleStatus(snapshot, ICT_FVG, SMC_STATUS_READY), "module inserted");
