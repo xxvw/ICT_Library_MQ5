@@ -3,12 +3,14 @@
 from .bars import MSNRConfig
 from .dataset import make_dataset, split_dataset
 from .features import FEATURE_COLUMNS
+from .model import MSNRModel
 from .replay import build_features
 from .snapshot import snapshot_features
 
 __all__ = [
     "FEATURE_COLUMNS",
     "MSNRConfig",
+    "MSNRModel",
     "build_features",
     "make_dataset",
     "snapshot_features",
