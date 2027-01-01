@@ -35,5 +35,9 @@ void OnStart()
    MSNRBar(bar,3,104,105.005,103,106);
    SmcAdvanceMSNR(level,bar,bar.time+60,0.01);
    TestAssert(level.state == "TESTED" && level.updatedAt == bar.time,"sub-tick move keeps first touch");
+   MSNRBar(bar,4,104,105.01,103,106);
+   SmcAdvanceMSNR(level,bar,bar.time+60,0.01);
+   TestAssert(level.state == "RBS" && level.direction == 1,"one tick flips to support");
+   TestAssert(level.id == initialID && level.updatedAt == bar.time+60,"flip preserves identity");
    TestFinish();
   }
