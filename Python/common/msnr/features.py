@@ -6,7 +6,7 @@ from collections import Counter
 
 import pandas as pd
 
-from .levels import Level, SHAPES
+from .levels import SHAPES, Level
 from .story import Story
 
 

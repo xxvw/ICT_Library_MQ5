@@ -6,8 +6,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from common.msnr.levels import LevelBook, advance, pair
 from common.msnr.bars import Bar, MSNRConfig, closed_at, normalize
+from common.msnr.levels import LevelBook, advance, pair
 
 
 class BarTests(unittest.TestCase):
@@ -36,13 +36,13 @@ class BarTests(unittest.TestCase):
 
     def test_invalid_clocks(self):
         data = pd.DataFrame(
-            dict(
-                datetime=pd.date_range("2026", periods=2, freq="min"),
-                open=3,
-                high=3,
-                low=2,
-                close=2,
-            )
+            {
+                "datetime": pd.date_range("2026", periods=2, freq="min"),
+                "open": 3,
+                "high": 3,
+                "low": 2,
+                "close": 2,
+            }
         )
         with self.assertRaisesRegex(ValueError, "Overlapping"):
             normalize(data, "M5")

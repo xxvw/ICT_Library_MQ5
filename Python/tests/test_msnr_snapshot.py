@@ -11,40 +11,40 @@ from common.msnr import MSNRConfig, build_features, snapshot_features
 
 def snapshot():
     at = "2026-01-05T00:02:00"
-    return dict(
-        schema_version="1.0",
-        time_basis="broker",
-        status="PARTIAL",
-        as_of=at,
-        modules=[
-            dict(concept=k, status="READY", as_of=at)
+    return {
+        "schema_version": "1.0",
+        "time_basis": "broker",
+        "status": "PARTIAL",
+        "as_of": at,
+        "modules": [
+            {"concept": k, "status": "READY", "as_of": at}
             for k in ("MSNR_A", "MSNR_V", "MSNR_GAP")
         ],
-        records=[
-            dict(
-                active=True,
-                concept="MSNR_V",
-                state="FRESH",
-                lower=100,
-                upper=100,
-                confirmed_at=at,
-                updated_at=at,
-                direction="bullish",
-            )
+        "records": [
+            {
+                "active": True,
+                "concept": "MSNR_V",
+                "state": "FRESH",
+                "lower": 100,
+                "upper": 100,
+                "confirmed_at": at,
+                "updated_at": at,
+                "direction": "bullish",
+            }
         ],
-    )
+    }
 
 
 class SnapshotTests(unittest.TestCase):
     def test_v(self):
         data = pd.DataFrame(
-            dict(
-                datetime=pd.date_range("2026-01-05", periods=2, freq="min"),
-                open=[108, 100],
-                close=[100, 102],
-                high=[109, 102],
-                low=[99, 99],
-            )
+            {
+                "datetime": pd.date_range("2026-01-05", periods=2, freq="min"),
+                "open": [108, 100],
+                "close": [100, 102],
+                "high": [109, 102],
+                "low": [99, 99],
+            }
         )
         expected = build_features(data, MSNRConfig("M1", 0.01)).iloc[0]
         actual = snapshot_features(snapshot(), close=102, tick_size=0.01)
@@ -52,9 +52,9 @@ class SnapshotTests(unittest.TestCase):
 
     def test_bad_modules(self):
         for change in [
-            dict(status="NOT_READY"),
-            dict(status="DISABLED"),
-            dict(as_of=None),
+            {"status": "NOT_READY"},
+            {"status": "DISABLED"},
+            {"as_of": None},
         ]:
             data = snapshot()
             data["modules"][0].update(change)
@@ -76,7 +76,7 @@ class SnapshotTests(unittest.TestCase):
     def test_pending(self):
         data = snapshot()
         data["modules"].append(
-            dict(concept="MSNR_STORYLINE", status="READY", as_of=data["as_of"])
+            {"concept": "MSNR_STORYLINE", "status": "READY", "as_of": data["as_of"]}
         )
         data["records"][0].update(
             concept="MSNR_STORYLINE",
@@ -92,7 +92,11 @@ class SnapshotTests(unittest.TestCase):
     def test_newest_tie(self):
         data = snapshot()
         latest = data["records"][0]
-        older = latest | dict(lower=104, upper=104, confirmed_at="2026-01-05T00:01:00")
+        older = latest | {
+            "lower": 104,
+            "upper": 104,
+            "confirmed_at": "2026-01-05T00:01:00",
+        }
         for order in ([older, latest], [latest, older]):
             data["records"] = order
             actual = snapshot_features(data, close=102, tick_size=0.01)
