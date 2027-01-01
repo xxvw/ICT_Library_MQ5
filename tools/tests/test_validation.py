@@ -46,12 +46,12 @@ class PushPolicyTests(unittest.TestCase):
 class PublicationTests(unittest.TestCase):
     def setUp(self):
         self.report = {
-            "schema_version": check_all.REPORT_SCHEMA_VERSION, "profile": check_all.REQUIRED_PROFILE,
+            "schema_version": check_all.REPORT_SCHEMA_VERSION, "profile": "full",
             "success": True, "completed": True, "commit_sha": HEAD, "base_sha": BASE,
-            "profile_fingerprint": check_all.profile_fingerprint(check_all.ROOT, check_all.REQUIRED_PROFILE),
+            "profile_fingerprint": check_all.profile_fingerprint(check_all.ROOT, "full"),
             "environment": {"python": "3.13.0"},
             "checks": [{"name": name, "command": command, "success": True, "returncode": 0}
-                       for name, command in check_all.profile_commands(check_all.ROOT, check_all.REQUIRED_PROFILE)],
+                       for name, command in check_all.profile_commands(check_all.ROOT, "full")],
         }
         evidence = {
             "success": True, "completed": True,

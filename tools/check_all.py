@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIRED_PROFILE = "full"
+DEFAULT_PROFILE = "code"
 REPORT_SCHEMA_VERSION = 2
 EXAMPLE_LANGUAGES = ("python", "typescript", "go", "csharp", "rust", "java")
 FAST_CHECKS = [
@@ -226,7 +226,8 @@ def validate(root: Path, revision: str, profile: str, report_path: Path) -> bool
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", choices=PROFILES, default=REQUIRED_PROFILE)
+    parser.add_argument("--profile", choices=PROFILES, default=DEFAULT_PROFILE,
+                        help="code (default) checks all readers without MT5. Only full launches MetaEditor and MT5.")
     parser.add_argument("--commit", default="HEAD")
     parser.add_argument("--report", type=Path, default=ROOT / ".validation/report.json")
     parser.add_argument("--pre-push", action="store_true", help="Read Git pre-push ref updates from stdin")
