@@ -342,6 +342,19 @@ string SmcRecordId(const ENUM_SMC_CONCEPT concept, const string symbol,
           "|" + IntegerToString(direction) + "|" + IntegerToString(StringLen(parent)) + ":" + parent;
   }
 
+// Each pure evaluation replaces only its own concept; unrelated results stay.
+void SmcClearPatternRecords(SmcSnapshot &snapshot, const ENUM_SMC_CONCEPT concept)
+  {
+   int retained = 0;
+   for(int i = 0; i < ArraySize(snapshot.records); i++)
+      if(snapshot.records[i].concept != concept)
+        {
+         if(retained != i) snapshot.records[retained] = snapshot.records[i];
+         retained++;
+        }
+   ArrayResize(snapshot.records, retained);
+  }
+
 // Upsert by ID: repeating the same evaluation cannot duplicate a record.
 bool SmcAppendRecord(SmcSnapshot &snapshot, const SmcRecord &record)
   {
