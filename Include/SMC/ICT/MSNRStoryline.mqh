@@ -60,7 +60,11 @@ bool SmcMSNRConfirmation(const MqlRates &rates[],const SmcSnapshot &snapshot,
   {
    SmcRecord pivot;
    int formed = -1;
-   for(int i = 1; i < ArraySize(rates); i++)
+   int first = 1;
+   while(first < ArraySize(rates) && rates[first].time < story.confirmedAt) first++;
+   // An earlier pivot would already have expired at the first eligible break.
+   first = MathMax(1,first-snapshot.config.maxZoneAge);
+   for(int i = first; i < ArraySize(rates); i++)
      {
       if(formed >= 0 && i-formed > snapshot.config.maxZoneAge) formed = -1;
       if(formed >= 0 && SmcMSNRBreak(pivot,rates[i].close,tick))
