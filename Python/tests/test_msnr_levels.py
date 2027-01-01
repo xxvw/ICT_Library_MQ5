@@ -6,7 +6,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from common.msnr.levels import pair
+from common.msnr.levels import advance, pair
 from common.msnr.bars import Bar, MSNRConfig, closed_at, normalize
 
 
@@ -78,3 +78,22 @@ class LevelTests(unittest.TestCase):
             )
             self.assertIsNone(pair(first, bar(1, 100, 100), 1))
             self.assertIsNone(pair(bar(0, 100, 100), last, 1))
+
+    def test_breaks_and_retests(self):
+        level = pair(bar(0, 101, 100), bar(1, 100, 102), 1)
+        for i, (close, state, role) in enumerate(
+            [
+                (99.995, "TESTED", 1),
+                (99.99, "SBR", -1),
+                (100, "SBR_RETEST", -1),
+                (100.01, "RBS", 1),
+                (100, "RBS_RETEST", 1),
+            ],
+            2,
+        ):
+            advance(level, bar(i, 100, close), 0.01)
+            self.assertEqual((level.state, level.side), (state, role))
+            self.assertEqual(level.updated, bar(i, 100, close).end)
+        last = level.updated
+        advance(level, bar(7, 100, 100), 0.01)
+        self.assertEqual(level.updated, last)
