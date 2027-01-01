@@ -1,6 +1,6 @@
 # MSNR 2.0 for EAs and JSON
 
-[Quick start](QUICKSTART.md) · [Snapshot API](SNAPSHOT_API.md) · [JSON contract](DATA_CONTRACT.md)
+[Quick start](QUICKSTART.md) · [Python features](MSNR_PYTHON.md) · [Snapshot API](SNAPSHOT_API.md) · [JSON contract](DATA_CONTRACT.md)
 
 This library implements Malaysian Support and Resistance (MSNR) as deterministic closed-candle rules. The [A, V and GAP overview](https://note.com/calm_panda9078/n/n3a4d65b03b1f) and [two-timeframe Storyline description](https://www.mql5.com/en/market/product/199519) provide background. The exact thresholds, tie handling and time limits below are project choices. A detection does not place orders or affect the legacy Confluence score.
 
