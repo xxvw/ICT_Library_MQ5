@@ -66,3 +66,7 @@ class TrainingTests(unittest.TestCase):
         )
         self.assertEqual(result.model.horizon, 2)
         self.assertEqual(result.model.min_ticks, 3)
+
+    def test_one_class(self):
+        with self.assertRaisesRegex(ValueError, "both target classes"):
+            train(history(), MSNRConfig("M1", 1), symbol="TEST", min_ticks=500)
