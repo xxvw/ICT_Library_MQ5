@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from .bars import MSNRConfig, check_tick, normalize
-from .replay import build_features
+from .replay import replay_normalized
 
 
 def check_target(horizon: int, min_ticks: int) -> None:
@@ -48,7 +48,7 @@ def make_dataset(
     labels = forward_labels(
         primary.set_index("as_of")["close"], config.tick_size, horizon, min_ticks
     )
-    features = build_features(primary, config, higher)
+    features = replay_normalized(primary, config, higher)
     if config.higher_timeframe is not None:
         features = features.loc[features["story_ready"] == 1]
     data = features.join(labels, how="inner", validate="one_to_one")
