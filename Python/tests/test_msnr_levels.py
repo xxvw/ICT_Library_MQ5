@@ -6,7 +6,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from common.msnr.levels import advance, pair
+from common.msnr.levels import LevelBook, advance, pair
 from common.msnr.bars import Bar, MSNRConfig, closed_at, normalize
 
 
@@ -97,3 +97,13 @@ class LevelTests(unittest.TestCase):
         last = level.updated
         advance(level, bar(7, 100, 100), 0.01)
         self.assertEqual(level.updated, last)
+
+    def test_lifetime(self):
+        book = LevelBook(MSNRConfig("M1", 0.01, max_zone_age=1))
+        b = bar(1, 101, 100)
+        book.update(b, 1, pair(bar(0, 100, 101), b, 1))
+        self.assertEqual(book.levels[0].state, "FRESH")
+        book.update(bar(2, 100, 100, high=101), 2, None)
+        self.assertEqual(book.levels[0].state, "TESTED")
+        book.update(bar(3, 100, 100), 3, None)
+        self.assertEqual(book.levels, [])
