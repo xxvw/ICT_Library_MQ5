@@ -48,3 +48,18 @@ class CommandTests(unittest.TestCase):
         frame = pd.read_csv(path)
         self.assertEqual(list(frame), ["as_of", *FEATURE_COLUMNS])
         self.assertEqual(frame.iloc[0].as_of, "2026-01-05T00:02:00")
+
+    def test_dataset(self):
+        path = self.root / "dataset.csv"
+        self.invoke(
+            "dataset", *self.mtf, "--horizon", 3, "--min-ticks", 2, "--output", path
+        )
+        data = pd.read_csv(path)
+        self.assertTrue(data.story_ready.all())
+        self.assertTrue(data.story_pending.any())
+        self.assertTrue(data.story_confirmed.any())
+        self.assertEqual(data.target_at.iloc[-1], "2026-01-05T10:00:00")
+        primary, _ = demo_bars()
+        prices = primary.close.to_numpy()
+        expected = prices[17:] - prices[14:-3] + 1e-10 >= 0.02
+        self.assertEqual(data.label_up.tolist(), expected.astype(int).tolist())
