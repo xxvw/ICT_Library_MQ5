@@ -6,7 +6,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from common.msnr.bars import MSNRConfig, closed_at, normalize
+from common.msnr.levels import pair
+from common.msnr.bars import Bar, MSNRConfig, closed_at, normalize
 
 
 class BarTests(unittest.TestCase):
@@ -48,3 +49,20 @@ class BarTests(unittest.TestCase):
         data["datetime"] = data.datetime.dt.tz_localize("UTC")
         with self.assertRaisesRegex(ValueError, "broker"):
             normalize(data, "M1")
+
+
+def bar(i, start, finish, low=0, high=200):
+    ts = pd.Timestamp("2026-01-05") + pd.Timedelta(minutes=i)
+    return Bar(ts, ts + pd.Timedelta(minutes=1), start, high, low, finish)
+
+
+class LevelTests(unittest.TestCase):
+    def test_opposing_bodies(self):
+        for start, end, kind, side in [
+            (99, 100, "MSNR_A", -1),
+            (102, 103, "MSNR_V", 1),
+        ]:
+            level = pair(bar(0, start, 101), bar(1, 102, end), 1)
+            self.assertEqual((level.concept, level.side), (kind, side))
+            self.assertEqual((level.lower, level.upper), (101, 102))
+            self.assertEqual(level.formed, pd.Timestamp("2026-01-05 00:02"))
