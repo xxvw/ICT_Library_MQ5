@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
+
+from .bars import check_tick
+from .features import feature_row
 
 from .levels import Level, SHAPES
 from .story import Story
@@ -77,3 +81,27 @@ def read_story(record: dict, at: pd.Timestamp) -> Story:
     elif record["state"] != "PENDING":
         raise ValueError("Unknown Storyline state")
     return story
+
+
+def snapshot_features(snapshot: dict, *, close: float, tick_size: float) -> pd.Series:
+    """Supply the matched primary close since the JSON contains no OHLC series."""
+    check_tick(tick_size)
+    if isinstance(close, bool) or not np.isfinite(close):
+        raise ValueError("close must be finite")
+    at, ready = cutoff(snapshot)
+    levels = []
+    story = None
+    for record in snapshot["records"]:
+        if not record["active"]:
+            continue
+        if record["concept"] in SHAPES:
+            levels.append(zone(record, at))
+        elif record["concept"] == STORY:
+            if not ready or story is not None:
+                raise ValueError("Unexpected Storyline record")
+            story = read_story(record, at)
+    row = feature_row(at, close, tick_size, levels, story, ready)
+    result = pd.Series(row, dtype=float, name=at)
+    if not np.isfinite(result.to_numpy()).all():
+        raise ValueError("Nonfinite snapshot features")
+    return result
