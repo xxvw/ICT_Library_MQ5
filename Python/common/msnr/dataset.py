@@ -57,3 +57,23 @@ def make_dataset(
             "No labeled rows. Supply more closed bars or shorten the horizon."
         )
     return data
+
+
+def split_dataset(
+    data: pd.DataFrame, test_fraction: float = 0.2
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Keep test candles completely outside the fit, including training labels."""
+    if not 0 < test_fraction < 1:
+        raise ValueError("test_fraction must be between zero and one")
+    if not data.index.is_monotonic_increasing or not data.index.is_unique:
+        raise ValueError("Expected unique chronological rows")
+    if not (data["target_at"] > data.index).all():
+        raise ValueError("Each label requires a later observed close")
+    start = int(len(data) * (1 - test_fraction))
+    test = data.iloc[start:]
+    if not start or test.empty:
+        raise ValueError("Too few labeled rows for a holdout")
+    train = data.loc[data["target_at"] < test.index[0]]
+    if train.empty:
+        raise ValueError("No training rows remain after purging overlapping targets")
+    return train.copy(), test.copy()
