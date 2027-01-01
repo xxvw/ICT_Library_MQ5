@@ -21,6 +21,8 @@ bool SmcConceptEnabled(const ENUM_SMC_CONCEPT concept,const SmcConfig &config)
    if(concept == ICT_BPR) return config.enableBPR;
    if(concept == ICT_SMT) return config.IsSMTEnabled();
    if(concept == ICT_PO3) return config.enablePO3;
+   if(concept == MSNR_STORYLINE) return config.HasStoryline();
+   if(SmcIsMSNR(concept)) return config.IsMSNREnabled();
    return config.enableCalendar;
   }
 
@@ -206,6 +208,8 @@ bool SmcEvaluateICT(const MqlRates &rates[],const MqlRates &daily[],const MqlRat
    SmcDetectCalendar(rates,daily,weekly,minutes,config,symbol,timeframe,tick,snapshot,coverageStart,coverageEnd);
    SmcDetectSMT(rates,companion,config,symbol,timeframe,tick,companionTick,snapshot);
    SmcDetectPO3(rates,minutes,config,symbol,timeframe,tick,snapshot,coverageStart,coverageEnd);
+   for(int i = MSNR_A; i <= MSNR_STORYLINE; i++)
+      SmcSetModuleStatus(snapshot,(ENUM_SMC_CONCEPT)i,SMC_STATUS_DISABLED,0,false,"Disabled by configuration");
    SmcFinalizeSnapshot(snapshot,rates);
    return snapshot.status == SMC_STATUS_READY;
   }
