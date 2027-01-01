@@ -52,3 +52,13 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(data.label_up.tolist(), [1, 0, 0, 1, 1, 1])
         self.assertEqual(list(data), [*FEATURE_COLUMNS, "target_at", "label_up"])
         self.assertEqual(len(FEATURE_COLUMNS), 41)
+
+    def test_no_label_leakage(self):
+        raw = sample(12)
+        original = make_dataset(raw, MSNRConfig("M1", 1), horizon=1)
+        raw.loc[11, "close"] = 99
+        altered = make_dataset(raw, MSNRConfig("M1", 1), horizon=1)
+        pd.testing.assert_frame_equal(
+            original[list(FEATURE_COLUMNS)], altered[list(FEATURE_COLUMNS)]
+        )
+        self.assertNotEqual(original.label_up.iloc[-1], altered.label_up.iloc[-1])
