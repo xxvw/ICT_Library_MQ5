@@ -94,3 +94,34 @@ class CommandTests(unittest.TestCase):
         )
         self.assertEqual(scored["as_of"], frame.as_of.iloc[-1])
         self.assertAlmostEqual(scored["p_up"], frame.p_up.iloc[-1])
+
+    def test_snapshot(self):
+        self.invoke("train", *self.bars, "--symbol", "TEST", "--model", self.model)
+        data = json.loads((ROOT / "tests/fixtures/snapshot-v1.json").read_text())
+        data.update(
+            symbol="TEST",
+            timeframe="M1",
+            records=[],
+            modules=[
+                {
+                    "concept": k,
+                    "status": "READY",
+                    "as_of": data["as_of"],
+                    "message": "",
+                    "truncated": False,
+                }
+                for k in ("MSNR_A", "MSNR_V", "MSNR_GAP")
+            ],
+        )
+        source = self.root / "live.json"
+        source.write_text(json.dumps(data))
+        args = ["predict", "--model", self.model, "--snapshot", source]
+        self.assertIn("--close", self.invoke(*args, success=False))
+        result = self.invoke(*args, "--close", 100)
+        self.assertEqual(result["as_of"], data["as_of"])
+        self.assertTrue(0 <= result["p_up"] <= 1)
+        data["schema_version"] = "2.0"
+        source.write_text(json.dumps(data))
+        self.assertIn(
+            "schema_version", self.invoke(*args, "--close", 100, success=False)
+        )
