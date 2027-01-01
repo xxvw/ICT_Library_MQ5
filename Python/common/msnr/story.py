@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import copy
 from dataclasses import dataclass
 import pandas as pd
 
@@ -34,6 +35,7 @@ class StoryTracker:
         self.stories: list[Story] = []
         self.previous: Bar | None = None
         self.count = 0
+        self.pivots: dict[int, Level] = {}
 
     def higher_close(self, bar: Bar) -> None:
         cutoff = self.count - self.config.max_zone_age
@@ -71,3 +73,13 @@ class StoryTracker:
             if other.parent.side != latest.parent.side:
                 return None
         return latest
+
+    def primary_close(self, bar: Bar, index: int, formed: Level | None) -> None:
+        for side, pivot in list(self.pivots.items()):
+            if index - pivot.index > self.config.max_zone_age:
+                del self.pivots[side]
+            elif broken(pivot, bar.close, self.config.tick_size):
+                del self.pivots[side]
+        if formed is not None and formed.concept != "MSNR_GAP":
+            # A role flip in the level book must never flip the original pivot.
+            self.pivots[formed.side] = copy(formed)
