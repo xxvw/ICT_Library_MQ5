@@ -43,4 +43,14 @@ bool SmcMSNRRejection(const MqlRates &higher[],const int count,const SmcSnapshot
    return rejection >= 0 && !conflict;
   }
 
+// A later higher close through the rejected zone cancels the setup and
+// also invalidates an already confirmed direction.
+bool SmcMSNRInvalidated(const MqlRates &higher[],const int count,const int rejection,
+                        const SmcRecord &parent,const double tick)
+  {
+   for(int i = rejection+1; i < count; i++)
+      if(SmcMSNRBreak(parent,higher[i].close,tick)) return true;
+   return false;
+  }
+
 #endif
