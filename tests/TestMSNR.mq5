@@ -84,5 +84,8 @@ void OnStart()
    SmcDetectMSNRLevels(rates,snapshot,0.01);
    TestAssert(!snapshot.Latest(MSNR_A,level) && ArraySize(snapshot.records) == 2,
               "older levels expire without duplicating retained records");
+   ArrayResize(rates,1);
+   SmcDetectMSNRLevels(rates,snapshot,0.01);
+   TestAssert(!snapshot.IsReady(MSNR_V) && ArraySize(snapshot.records) == 0,"short history clears levels");
    TestFinish();
   }
