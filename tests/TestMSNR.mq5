@@ -212,6 +212,18 @@ void OnStart()
    int index = snapshot.ModuleIndex(MSNR_STORYLINE);
    TestAssert(index >= 0 && snapshot.modules[index].status == SMC_STATUS_ERROR &&
               !snapshot.Latest(MSNR_STORYLINE,story),"unordered history removes prior confirmation");
+
+   // The middle two bodies form resistance at 110 above fresh support at 100.
+   ArrayResize(higher,4);
+   MSNRBar(higher[0],0,108,100,99,108);
+   MSNRBar(higher[1],5,100,110,100,111);
+   MSNRBar(higher[2],10,110,105,104,111);
+   MSNRBar(higher[3],15,105,106,100,110);
+   snapshot.asOf = higher[3].time+300;
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   TestAssert(snapshot.IsReady(MSNR_STORYLINE) && !snapshot.Latest(MSNR_STORYLINE,story),
+              "opposing fresh rejections on one candle do not imply a direction");
+
    ExportMSNRFixture();
    TestFinish();
   }
