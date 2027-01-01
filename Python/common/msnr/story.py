@@ -57,3 +57,17 @@ class StoryTracker:
         self.fresh = fresh
         self.previous = bar
         self.count += 1
+
+    def current(self) -> Story | None:
+        if not self.stories:
+            return None
+        # Stories are appended by rejection time then by parent formation.
+        latest = self.stories[-1]
+        if latest.invalid:
+            return None
+        for other in reversed(self.stories[:-1]):
+            if other.rejected != latest.rejected:
+                break
+            if other.parent.side != latest.parent.side:
+                return None
+        return latest
