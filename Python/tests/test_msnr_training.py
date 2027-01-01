@@ -41,3 +41,13 @@ class TrainingTests(unittest.TestCase):
         np.testing.assert_allclose(
             result.model.mean, rows[cols].to_numpy().mean(axis=0), rtol=1e-12
         )
+
+    def test_holdout_isolation(self):
+        data = history()
+        config = MSNRConfig("M1", 1)
+        before = train(data, config, symbol="TEST")
+        data.loc[data.index[-1], ["close", "high"]] = [999, 999]
+        after = train(data, config, symbol="TEST")
+        self.assertEqual(after.model, before.model)
+        self.assertEqual(after.metrics["purged_rows"], 4)
+        self.assertLess(after.metrics["last_train_target"], after.metrics["test_start"])
