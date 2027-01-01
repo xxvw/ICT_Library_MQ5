@@ -6,6 +6,8 @@
 
 检测使用已收盘 K 线和经纪商时间。数值规则是本项目明确、可配置的定义，详见[检测规则](docs/ICT_RULES.md)。英文文档为权威版本。
 
+参阅 [MSNR 2.0 使用指南与判定规则（英文）](docs/MSNR.md)。在导出 EA 中设置 `InpEnableMSNR = true`，即可获取 A、V 和 GAP 水平的首次触及、支撑阻力互换及回测状态。在 M15 图表上设置 `InpMSNRHigher = PERIOD_H4` 可同时启用水平检测和 Storyline，用 M15 突破确认 H4 的价格反应。两项功能默认关闭。
+
 ## 包含的功能
 
 | 领域 | 功能 |
