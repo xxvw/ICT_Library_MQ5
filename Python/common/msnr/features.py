@@ -16,3 +16,24 @@ def level_counts(levels: list[Level]) -> dict[str, float]:
     for state in ("FRESH", "TESTED", "RBS", "SBR", "RBS_RETEST", "SBR_RETEST"):
         row[state.lower() + "_count"] = states[state]
     return row
+
+
+def distance(level: Level, close: float) -> float:
+    """Signed displacement from a zone, zero while inside."""
+    return close - min(level.upper, max(level.lower, close))
+
+
+def nearest(levels: list[Level], side: int, close: float) -> Level | None:
+    # Resolve distance ties by recency, independent of JSON record order.
+    return min(
+        (x for x in levels if x.side == side),
+        key=lambda x: (abs(distance(x, close)), -x.formed.value),
+        default=None,
+    )
+
+
+def zone_features(level: Level | None, close: float, tick: float) -> dict[str, float]:
+    return {
+        "distance_ticks": distance(level, close) / tick if level else 0,
+        "width_ticks": (level.upper - level.lower) / tick if level else 0,
+    }
