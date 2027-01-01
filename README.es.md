@@ -35,6 +35,18 @@ MSNR está desactivado por defecto. Elige una fila y usa la columna que correspo
 
 Para EURUSD en M15, la ruta predeterminada es `Terminal/Common/Files/SMC_Export/EURUSD_M15.json`. Filtra los resultados con `--concept MSNR_STORYLINE`. El estado `PENDING` indica un rechazo en H4. El estado `CONFIRMED` indica que una vela posterior de M15 cerró más allá del nivel objetivo.
 
+### Entrenar un modelo de MSNR en Python
+
+Ejecuta estos comandos desde la raíz del repositorio sin necesidad de MT5. La demostración genera velas sintéticas M1 y M5, entrena una regresión logística con 41 variables y guarda un modelo JSON y las predicciones del periodo de prueba. Elige un directorio nuevo para cada ejecución.
+
+```sh
+python -m pip install -r Python/requirements-msnr.txt
+python Python/16_msnr.py demo --output-dir data/msnr-demo
+python Python/16_msnr.py predict --model data/msnr-demo/demo.msnr.json --symbol DEMO --csv data/msnr-demo/M1.csv --higher-csv data/msnr-demo/M5.csv
+```
+
+Por defecto, `p_up` estima la probabilidad de que el cierre tras cuatro velas supere el cierre actual en al menos un tick. Con tus datos, usa `features` o `dataset` para exportar un CSV sin o con etiquetas, y `train` para entrenar con velas cerradas. `predict` acepta un CSV o una instantánea del EA con su precio de cierre. Consulta la [API de Python, los objetivos y la evaluación temporal](docs/MSNR_PYTHON.md).
+
 ### Ejemplo en MQL5 con la configuración predeterminada
 
 Para integrar la biblioteca en MQL5, inicializa una configuración y comprueba tanto el éxito de la actualización como el estado de la instantánea:
