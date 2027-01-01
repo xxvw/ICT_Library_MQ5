@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import timedelta
+from math import isfinite
 
 import pandas as pd
 
@@ -23,3 +25,38 @@ def closed_at(times: pd.Series, timeframe: str) -> pd.Series:
     if timeframe == "MN1":
         return (times + pd.offsets.MonthBegin()).dt.normalize()
     return times + duration(timeframe)
+
+
+def check_tick(tick: float) -> None:
+    if (
+        isinstance(tick, bool)
+        or not isinstance(tick, (int, float))
+        or not isfinite(tick)
+        or tick <= 0
+    ):
+        raise ValueError("tick_size must be positive and finite")
+
+
+@dataclass(frozen=True)
+class MSNRConfig:
+    timeframe: str
+    tick_size: float
+    higher_timeframe: str | None = None
+    max_zone_age: int = 200
+    max_records_per_concept: int = 100
+
+    def __post_init__(self):
+        check_tick(self.tick_size)
+        primary = duration(self.timeframe)
+        if (
+            self.higher_timeframe is not None
+            and duration(self.higher_timeframe) <= primary
+        ):
+            raise ValueError("higher_timeframe must exceed timeframe")
+        for key, limit in (
+            ("max_zone_age", 10000),
+            ("max_records_per_concept", 100000),
+        ):
+            value = getattr(self, key)
+            if type(value) is not int or not 1 <= value <= limit:
+                raise ValueError(f"{key} must be an integer in [1, {limit}]")
