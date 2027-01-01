@@ -49,6 +49,8 @@ def make_dataset(
         primary.set_index("as_of")["close"], config.tick_size, horizon, min_ticks
     )
     features = build_features(primary, config, higher)
+    if config.higher_timeframe is not None:
+        features = features.loc[features["story_ready"] == 1]
     data = features.join(labels, how="inner", validate="one_to_one")
     if data.empty:
         raise ValueError(
