@@ -57,3 +57,14 @@ class ReplayTests(unittest.TestCase):
         for length in (2, 8, 11):
             actual = build_features(primary.iloc[:length], config, higher)
             pd.testing.assert_frame_equal(original.iloc[: length - 1], actual)
+
+    def test_future_higher(self):
+        primary, config, higher = fixture()
+        future = pd.concat([higher, frame([(15, 103, 98, 97, 103)])], ignore_index=True)
+        pd.testing.assert_frame_equal(
+            build_features(primary, config, higher),
+            build_features(primary, config, future),
+        )
+        early = build_features(primary.iloc[:-2], config, higher.iloc[:2])
+        self.assertFalse(early.story_ready.any())
+        self.assertFalse(early.story_direction.any())
