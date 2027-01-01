@@ -1,0 +1,51 @@
+import sys
+import unittest
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common.msnr import MSNRConfig, build_features, snapshot_features
+
+
+def snapshot():
+    at = "2026-01-05T00:02:00"
+    return dict(
+        schema_version="1.0",
+        time_basis="broker",
+        status="PARTIAL",
+        as_of=at,
+        modules=[
+            dict(concept=k, status="READY", as_of=at)
+            for k in ("MSNR_A", "MSNR_V", "MSNR_GAP")
+        ],
+        records=[
+            dict(
+                active=True,
+                concept="MSNR_V",
+                state="FRESH",
+                lower=100,
+                upper=100,
+                confirmed_at=at,
+                updated_at=at,
+                direction="bullish",
+            )
+        ],
+    )
+
+
+class SnapshotTests(unittest.TestCase):
+    def test_v(self):
+        data = pd.DataFrame(
+            dict(
+                datetime=pd.date_range("2026-01-05", periods=2, freq="min"),
+                open=[108, 100],
+                close=[100, 102],
+                high=[109, 102],
+                low=[99, 99],
+            )
+        )
+        expected = build_features(data, MSNRConfig("M1", 0.01)).iloc[0]
+        actual = snapshot_features(snapshot(), close=102, tick_size=0.01)
+        pd.testing.assert_series_equal(actual, expected)
