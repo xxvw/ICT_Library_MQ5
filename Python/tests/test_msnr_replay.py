@@ -93,6 +93,17 @@ class ReplayTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_features(*args)
 
+    def test_confirmation_is_an_event(self):
+        primary, config, higher = fixture()
+        extended = pd.concat(
+            [primary, frame([(16, 106, 107, 105, 108)])], ignore_index=True
+        )
+        result = build_features(extended, config, higher)
+        self.assertEqual(result.story_confirmed.tail(2).tolist(), [1, 1])
+        self.assertEqual(result.story_new_break.tail(2).tolist(), [1, 0])
+        self.assertEqual(result.story_since_break_minutes.iloc[-1], 1)
+        self.assertEqual(result.story_break_ticks.iloc[-1], 100)
+
     def test_before_history(self):
         _, config, higher = fixture()
         late = frame([(16, 101, 102, 99, 103), (17, 102, 101, 100, 105)])
