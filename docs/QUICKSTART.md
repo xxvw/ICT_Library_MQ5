@@ -52,6 +52,8 @@ Supplying `smtSymbol` enables SMT. Choose a comparison instrument appropriate fo
 
 ## Python data and training
 
+For [MSNR training and inference](MSNR_PYTHON.md), install `python -m pip install -r Python/requirements-msnr.txt` and run `python Python/16_msnr.py demo --output-dir data/msnr-demo` from the project root. This script uses explicit output paths relative to your current directory.
+
 The JSON reader has its own setup instructions and does not require the ML training stack. For existing CSV-based workflows, install only the dependencies you need from the repository root:
 
 ```sh
@@ -67,4 +69,4 @@ python -m pip install -r Python/requirements-mt5.txt
 
 `Python/requirements.txt` remains the compatibility install for existing training entry points. The Python loader accepts the existing exported column names, normalizes timestamps and volume fields, and validates OHLCV input. CSV files use chronological order; provide an exported CSV when working without a Windows terminal connection.
 
-Training entry points can be run from the repository root or `Python/`. Their generated models are resolved under `Files/models/` and must not be committed. The retained [Japanese Python guide](PYTHON_ML.md) describes the model families. For repository checks, use [development dependencies and local validation](DEVELOPMENT.md) rather than installing every ML dependency.
+The original training entry points can be run from the repository root or `Python/`. Their generated models are resolved under `Files/models/` and must not be committed. The retained [Japanese Python guide](PYTHON_ML.md) describes the model families. For repository checks, use [development dependencies and local validation](DEVELOPMENT.md) rather than installing every ML dependency.
