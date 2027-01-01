@@ -207,9 +207,8 @@ bool CSmcManager::InitModules(const string symbol,const ENUM_TIMEFRAMES timefram
    m_enableCS = config.enableCS;
    m_enableVIX = config.enableVIX;
    string reason;
-   if(!config.Validate(reason) || PeriodSeconds(m_timeframe) <= 0)
+   if(!config.Validate(reason) || !config.ValidateTimeframes(m_timeframe,reason))
      {
-      if(reason == "") reason = "Invalid timeframe";
       SmcUnavailableSnapshot(m_snapshot,config,m_symbol,m_timeframe,SMC_STATUS_ERROR,reason,true);
       return false;
      }

@@ -206,6 +206,16 @@ struct SmcConfig
    // Legacy probability baselines need at least 23 extra candles.
    int EvaluationBars() const { return lookbackBars + MathMax(WarmupBars(),23); }
 
+   bool ValidateTimeframes(const ENUM_TIMEFRAMES primary, string &reason) const
+     {
+      if(PeriodSeconds(primary) <= 0)
+         reason = "Invalid timeframe";
+      else if(HasStoryline() && PeriodSeconds(msnrHigherTimeframe) <= PeriodSeconds(primary))
+         reason = "MSNR requires a timeframe above the primary timeframe";
+      else reason = "";
+      return reason == "";
+     }
+
    bool Validate(string &reason) const
      {
       reason = "";
