@@ -19,8 +19,6 @@ For the first data integration, attach `SMC_Snapshot_Export` to the desired symb
 
 The export EA writes UTF-8 JSON to MT5's common files directory, shared between terminal instances: `Terminal/Common/Files/`. Its inputs are `InpSymbol` (empty means chart symbol), `InpTimeframe` (`PERIOD_CURRENT` means chart timeframe), `InpFolder` (default `SMC_Export`), and `InpSMTSymbol` (empty disables SMT). Filenames include the sanitized symbol and timeframe, for example `SMC_Export/EURUSD_M15.json`. The full location starts at `TerminalInfoString(TERMINAL_COMMONDATA_PATH)` followed by `Files/`. Use distinct `InpFolder` values for instances exporting the same symbol/timeframe with different settings.
 
-For [MSNR 2.0](MSNR.md), set `InpEnableMSNR` to true for primary levels. To include Storyline, select a higher period in `InpMSNRHigher`. For example, choose H4 above M15. This enables primary levels automatically. Keep both inputs at their defaults to preserve the original JSON.
-
 The writer completes a temporary file before replacing the destination. Open the destination for each read so that a long-lived file handle does not retain the previous document. The envelope includes symbol, timeframe, closing `as_of` timestamp, broker time basis, configuration, module statuses, and detection records.
 
 Use a sample's own instructions to install its dependencies and run it:

@@ -51,8 +51,7 @@ public static class SnapshotReader
         "SWING_HIGH", "SWING_LOW", "BOS", "CHOCH", "ORDER_BLOCK", "FVG", "LIQUIDITY",
         "PREMIUM_DISCOUNT", "OTE", "KILL_ZONE", "BREAKER", "DISPLACEMENT", "MSS", "IFVG", "BPR",
         "PREVIOUS_DAY_HIGH", "PREVIOUS_DAY_LOW", "PREVIOUS_WEEK_HIGH", "PREVIOUS_WEEK_LOW",
-        "SESSION_HIGH", "SESSION_LOW", "DAILY_GAP", "WEEKLY_GAP", "SMT", "PO3",
-        "MSNR_A", "MSNR_V", "MSNR_GAP", "MSNR_STORYLINE"
+        "SESSION_HIGH", "SESSION_LOW", "DAILY_GAP", "WEEKLY_GAP", "SMT", "PO3"
     ];
 
     public static IReadOnlyList<string> Read(string json, string? concept = null, string? direction = null)

@@ -6,7 +6,14 @@
 
 void SmcClearOpeningGapRecords(SmcSnapshot &snapshot, const ENUM_SMC_CONCEPT concept)
   {
-   SmcClearPatternRecords(snapshot, concept);
+   int keep = 0;
+   for(int i = 0; i < ArraySize(snapshot.records); i++)
+      if(snapshot.records[i].concept != concept)
+        {
+         if(keep != i) snapshot.records[keep] = snapshot.records[i];
+         keep++;
+        }
+   ArrayResize(snapshot.records, keep);
   }
 
 // The inputs are chronological. Period arrays include the period containing

@@ -6,7 +6,7 @@ This English guide is authoritative for the manager's current internal structure
 
 ## Public contract and ownership
 
-`CSmcManager` remains the integration facade. Both `Init()` overloads, `Update()`, `Clean()`, snapshot/status access, module getters, and signal/trend shortcuts keep their existing signatures and include paths. The optional [MSNR extension](MSNR.md) appends four typed concepts and preserves the default JSON and CSV formats. Headers under `Include/SMC/Internal/` support the implementation and are not an additional supported integration API.
+`CSmcManager` remains the integration facade. Both `Init()` overloads, `Update()`, `Clean()`, snapshot/status access, module getters, and signal/trend shortcuts keep their existing signatures and include paths. `SmcConfig`, typed snapshots, JSON, and CSV contracts are unchanged. Headers under `Include/SMC/Internal/` support the implementation and are not an additional supported integration API.
 
 The manager owns all module instances. Swing points are shared with structure, liquidity, premium/discount, and OTE; structure feeds order blocks; order blocks and structure feed breaker blocks. Confluence references the relevant existing instances. Getter-returned pointers are borrowed: callers must not delete them or retain them across another `Init()` or manager destruction.
 
@@ -35,10 +35,6 @@ SmcAcquireHistory -> SmcHistoryContext
 ```
 
 `Internal/HistoryContext.mqh` contains terminal acquisition. `shared` is chronological and includes the final forming sentinel expected by legacy shift-zero APIs; `closed` excludes it. Calendar D1/W1 arrays may contain the current period's open. M1 and companion arrays exclude forming candles. The context also carries the evaluation watermark, M1 coverage start/success, and primary/companion price increments.
-
-When `msnrHigherTimeframe` is set, `SmcCopyMSNRHistory` requests up to `maxZoneAge + 3` bars, verifies that the latest opening timestamp covers the primary watermark, and discards the forming sentinel. Missing higher history leaves the primary detectors available. `SmcEvaluateWithHigher` drives both manager updates and deterministic multi-timeframe replay. The original `SmcEvaluateICT` delegates with an empty higher array.
-
-`Core/ClosedBars.mqh` contains the common OHLC and strict swing checks. The shared snapshot helpers handle per-concept cleanup and lookup. After sorting, `SmcLimitRecords` counts each concept once and removes its oldest excess records in place. A second pass retains earlier truncation flags.
 
 Acquisition retains the existing lookback, warmup, PO3 horizon, and synchronization rules. A primary-history failure clears the context and produces an unavailable manager snapshot. Missing optional inputs remain separately observable so the evaluator can report per-concept readiness. Acquisition resets the context on every call and introduces no cache.
 

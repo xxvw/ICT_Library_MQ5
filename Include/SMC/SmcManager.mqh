@@ -88,8 +88,6 @@ public:
    bool              Init(const string symbol,const ENUM_TIMEFRAMES timeframe,const SmcConfig &config);
    bool              Update();
    bool              GetSnapshot(SmcSnapshot &snapshot) const;
-   bool              GetLatest(const ENUM_SMC_CONCEPT concept,SmcRecord &record,
-                               const bool activeOnly = true) const;
    ENUM_SMC_STATUS   GetStatus() const { return m_snapshot.status; }
    void              Clean();
 
@@ -209,14 +207,15 @@ bool CSmcManager::InitModules(const string symbol,const ENUM_TIMEFRAMES timefram
    m_enableCS = config.enableCS;
    m_enableVIX = config.enableVIX;
    string reason;
-   if(!config.Validate(reason) || !config.ValidateTimeframes(m_timeframe,reason))
+   if(!config.Validate(reason) || PeriodSeconds(m_timeframe) <= 0)
      {
+      if(reason == "") reason = "Invalid timeframe";
       SmcUnavailableSnapshot(m_snapshot,config,m_symbol,m_timeframe,SMC_STATUS_ERROR,reason,true);
       return false;
      }
    SmcUnavailableSnapshot(m_snapshot,config,m_symbol,m_timeframe,SMC_STATUS_NOT_READY,"Update has not run",true);
    // Legacy OB/FVG probability baselines consume 20 preceding candles.
-   const int window = config.EvaluationBars();
+   const int window = config.lookbackBars+MathMax(config.WarmupBars(),23);
    if(!CreateLegacyModules(window) || !CreateAnalysisModules())
      {
       ReleaseModules();
@@ -357,22 +356,9 @@ bool CSmcManager::GetSnapshot(SmcSnapshot &snapshot) const
    return true;
   }
 
-// Read one ready module without copying the entire snapshot. A failed
-// evaluation must never expose a previously cached record.
-bool CSmcManager::GetLatest(const ENUM_SMC_CONCEPT concept,SmcRecord &record,const bool activeOnly) const
-  {
-   if(!m_hasSnapshot || m_snapshot.status == SMC_STATUS_ERROR || !m_snapshot.IsReady(concept))
-     {
-      record.Init();
-      return false;
-     }
-   return m_snapshot.Latest(concept,record,activeOnly);
-  }
-
 bool CSmcManager::EvaluateICT(const SmcHistoryContext &context)
   {
-   SmcEvaluateWithHigher(context.closed,context.daily,context.weekly,context.minutes,context.companion,
-                   context.higher,
+   SmcEvaluateICT(context.closed,context.daily,context.weekly,context.minutes,context.companion,
                    m_config,m_symbol,m_timeframe,context.tick,context.pip,context.companionTick,m_snapshot,
                    context.minutesOK ? context.minuteStart : 0,context.minutesOK ? context.asOf : 0);
    if(m_snapshot.status == SMC_STATUS_ERROR || m_snapshot.asOf == 0)
