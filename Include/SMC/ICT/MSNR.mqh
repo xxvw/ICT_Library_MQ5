@@ -102,8 +102,12 @@ void SmcDetectMSNRLevels(const MqlRates &rates[],SmcSnapshot &snapshot,const dou
      {
       SmcRecord level;
       if(!SmcMSNRLevel(rates[i-1],rates[i],snapshot.symbol,snapshot.timeframe,level)) continue;
+      // Convert only the last transition to broker close time. Monthly
+      // boundary calculations would otherwise repeat for every pair.
       for(int j = i+1; j < count; j++)
-         SmcAdvanceMSNR(level,rates[j],SmcBarClosedAt(rates[j].time,snapshot.timeframe),tick);
+         SmcAdvanceMSNR(level,rates[j],rates[j].time,tick);
+      if(level.state != "FRESH")
+         level.updatedAt = SmcBarClosedAt(level.updatedAt,snapshot.timeframe);
       if(!SmcAppendRecord(snapshot,level))
         {
          SmcClearMSNRLevels(snapshot);
