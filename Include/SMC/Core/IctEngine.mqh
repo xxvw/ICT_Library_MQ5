@@ -107,6 +107,37 @@ bool SmcKeepHistoricalRecord(const SmcRecord &record)
           record.concept == ICT_DAILY_GAP || record.concept == ICT_WEEKLY_GAP);
   }
 
+// Count the sorted records once. Discard each concept's oldest excess
+// entries in place without allocating a keep flag for every detection.
+void SmcLimitRecords(SmcSnapshot &snapshot)
+  {
+   int remaining[SMC_CONCEPT_COUNT];
+   ArrayInitialize(remaining,0);
+   int count = ArraySize(snapshot.records);
+   int limit = snapshot.config.maxRecordsPerConcept;
+   for(int i = 0; i < count; i++)
+     {
+      int concept = (int)snapshot.records[i].concept;
+      if(concept >= 0 && concept < SMC_CONCEPT_COUNT) remaining[concept]++;
+     }
+   for(int i = 0; i < ArraySize(snapshot.modules); i++)
+     {
+      int concept = (int)snapshot.modules[i].concept;
+      if(concept >= 0 && concept < SMC_CONCEPT_COUNT && remaining[concept] > limit)
+         snapshot.modules[i].truncated = true;
+     }
+   int out = 0;
+   for(int i = 0; i < count; i++)
+     {
+      int concept = (int)snapshot.records[i].concept;
+      if(concept < 0 || concept >= SMC_CONCEPT_COUNT) continue;
+      if(remaining[concept]-- > limit) continue;
+      if(out != i) snapshot.records[out] = snapshot.records[i];
+      out++;
+     }
+   ArrayResize(snapshot.records,out);
+  }
+
 // Run after all dependencies and legacy adapters. Capping earlier could change
 // derived detections and makes output limits affect the underlying analysis.
 void SmcFinalizeSnapshot(SmcSnapshot &snapshot,const MqlRates &rates[])
@@ -129,31 +160,7 @@ void SmcFinalizeSnapshot(SmcSnapshot &snapshot,const MqlRates &rates[])
       snapshot.message = "Cannot allocate snapshot sorting storage";
       return;
      }
-   int counts[SMC_CONCEPT_COUNT];
-   ArrayInitialize(counts,0);
-   bool retain[];
-   if(ArrayResize(retain,kept) != kept)
-     {
-      ArrayResize(snapshot.records,0);
-      snapshot.status = SMC_STATUS_ERROR;
-      snapshot.message = "Cannot allocate snapshot output limit storage";
-      return;
-     }
-   ArrayInitialize(retain,false);
-   for(int i = kept-1; i >= 0; i--)
-     {
-      int concept = (int)snapshot.records[i].concept;
-      if(concept < 0 || concept >= SMC_CONCEPT_COUNT) continue;
-      counts[concept]++;
-      if(counts[concept] <= snapshot.config.maxRecordsPerConcept) retain[i] = true;
-      else
-         for(int m = 0; m < ArraySize(snapshot.modules); m++)
-            if((int)snapshot.modules[m].concept == concept) snapshot.modules[m].truncated = true;
-     }
-   int out = 0;
-   for(int i = 0; i < kept; i++)
-      if(retain[i]) snapshot.records[out++] = snapshot.records[i];
-   ArrayResize(snapshot.records,out);
+   SmcLimitRecords(snapshot);
    SmcAggregateStatus(snapshot);
   }
 
