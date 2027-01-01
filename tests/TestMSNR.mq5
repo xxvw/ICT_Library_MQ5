@@ -144,5 +144,17 @@ void OnStart()
    snapshot.asOf = rates[3].time+60;
    SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
    TestAssert(!snapshot.Latest(MSNR_STORYLINE,story),"a body on support consumes freshness without rejection");
+
+   ArrayResize(higher,3);
+   MSNRBar(higher[0],0,100,110,99,112);
+   MSNRBar(higher[1],5,110,106,105,111);
+   MSNRBar(higher[2],10,106,107,104,110);
+   ArrayResize(rates,3);
+   MSNRBar(rates[0],13,108,105,105,109);
+   MSNRBar(rates[1],14,105,107,105,108);
+   MSNRBar(rates[2],15,107,104,103,108);
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   TestAssert(snapshot.Latest(MSNR_STORYLINE,story) && story.state == "CONFIRMED" &&
+              story.direction == -1 && story.lower == 110,"higher A plus lower V break is bearish");
    TestFinish();
   }
