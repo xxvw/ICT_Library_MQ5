@@ -38,3 +38,18 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(scores.index.tolist(), [1, 3])
         with self.assertRaises(FileExistsError):
             model.save(self.path)
+
+    def test_invalid_artifact(self):
+        raw = json.loads(self.path.read_text())
+        for key, value in (
+            ("format", "unknown"),
+            ("columns", raw["columns"][::-1]),
+            ("scale", [0] * 41),
+            ("weights", [1]),
+            ("intercept", np.nan),
+            ("mean", None),
+            ("config", {}),
+        ):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.path.write_text(json.dumps(raw | {key: value}))
+                MSNRModel.load(self.path)
