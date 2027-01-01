@@ -68,3 +68,16 @@ class ReplayTests(unittest.TestCase):
         early = build_features(primary.iloc[:-2], config, higher.iloc[:2])
         self.assertFalse(early.story_ready.any())
         self.assertFalse(early.story_direction.any())
+
+    def test_level_only(self):
+        primary, config, higher = fixture()
+        expected = build_features(primary, config, higher)
+        saved = primary.copy()
+        result = build_features(
+            primary.iloc[::-1], MSNRConfig("M1", 0.01, max_records_per_concept=1)
+        )
+        pd.testing.assert_frame_equal(saved, primary)
+        self.assertEqual(list(result), list(expected))
+        cols = [c for c in expected if not c.startswith("story_")]
+        pd.testing.assert_frame_equal(result[cols], expected[cols])
+        self.assertFalse(result.filter(like="story_").to_numpy().any())
