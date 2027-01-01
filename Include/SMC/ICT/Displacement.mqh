@@ -2,6 +2,7 @@
 #ifndef __SMC_ICT_DISPLACEMENT_MQH__
 #define __SMC_ICT_DISPLACEMENT_MQH__
 
+#include "../Core/ClosedBars.mqh"
 #include "../Core/SmcSnapshot.mqh"
 
 // A candidate never contributes to its own baseline. Flat baselines and
@@ -61,17 +62,8 @@ bool SmcPatternInputsValid(const MqlRates &rates[], const SmcConfig &config,
                            const ENUM_TIMEFRAMES timeframe, const double tick)
   {
    string reason;
-   if(!config.Validate(reason) || PeriodSeconds(timeframe) <= 0 ||
-      !MathIsValidNumber(tick) || tick <= 0 || ArrayGetAsSeries(rates)) return false;
-   for(int i = 0; i < ArraySize(rates); i++)
-     {
-      if(rates[i].time <= 0 || (i > 0 && rates[i].time <= rates[i-1].time) ||
-         !MathIsValidNumber(rates[i].open) || !MathIsValidNumber(rates[i].close) ||
-         !MathIsValidNumber(rates[i].high) || !MathIsValidNumber(rates[i].low) ||
-         rates[i].high < MathMax(rates[i].open, rates[i].close) ||
-         rates[i].low > MathMin(rates[i].open, rates[i].close)) return false;
-     }
-   return true;
+   return config.Validate(reason) && PeriodSeconds(timeframe) > 0 &&
+          MathIsValidNumber(tick) && tick > 0 && SmcValidBars(rates);
   }
 
 void SmcDetectDisplacement(const MqlRates &rates[], const SmcConfig &config,
