@@ -12,4 +12,35 @@ bool SmcMSNRRejects(const SmcRecord &level,const MqlRates &bar)
    return MathMax(bar.open,bar.close) < level.lower;
   }
 
+// At most one candidate per higher close. Prefer the newest source on
+// the same side. A candle rejecting both sides gives no directional evidence.
+bool SmcMSNRRejection(const MqlRates &higher[],const int count,const SmcSnapshot &snapshot,
+                      const double tick,SmcRecord &parent,int &rejection)
+  {
+   ENUM_TIMEFRAMES tf = snapshot.config.msnrHigherTimeframe;
+   int first = MathMax(1,count-1-snapshot.config.maxZoneAge);
+   rejection = -1;
+   bool conflict = false;
+   for(int i = first; i < count-1; i++)
+     {
+      SmcRecord level;
+      if(!SmcMSNRLevel(higher[i-1],higher[i],snapshot.symbol,tf,level) || level.concept == MSNR_GAP)
+         continue;
+      for(int j = i+1; j < count; j++)
+        {
+         if(SmcMSNRBreak(level,higher[j].close,tick)) break;
+         if(!SmcMSNRTouch(level,higher[j])) continue;
+         if(j >= rejection && SmcMSNRRejects(level,higher[j]))
+           {
+            if(j > rejection) conflict = false;
+            else if(parent.direction != level.direction) conflict = true;
+            rejection = j;
+            parent = level;
+           }
+         break; // A first contact consumes freshness even without rejection.
+        }
+     }
+   return rejection >= 0 && !conflict;
+  }
+
 #endif
