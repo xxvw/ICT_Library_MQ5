@@ -106,5 +106,11 @@ void OnStart()
               "higher support rejection creates a story");
    TestAssert(story.state == "CONFIRMED" && story.direction == 1,"later A break confirms bullish story");
    TestAssert(story.referencePrice == 105 && story.comparisonPrice == 106,"break prices retained");
+   TestAssert(story.relatedId == SmcRecordId(MSNR_V,"TEST",PERIOD_M5,higher[0].time,1),
+              "story references higher V");
+   TestAssert(story.secondaryId == SmcRecordId(MSNR_A,"TEST",PERIOD_M1,rates[0].time,-1),
+              "story references primary A");
+   TestAssert(story.confirmedAt == rates[2].time && story.updatedAt == snapshot.asOf,
+              "rejection and later breakout have distinct timestamps");
    TestFinish();
   }
