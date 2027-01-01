@@ -75,5 +75,14 @@ def train(
     model = _fit(rows, config, symbol, horizon, min_ticks)
     scores = model.predict_proba(holdout[list(FEATURE_COLUMNS)])
     metrics = _metrics(rows, holdout, scores)
+    metrics.update(
+        {
+            "purged_rows": len(data) - len(rows) - len(holdout),
+            "train_start": rows.index[0].isoformat(),
+            "last_train_target": rows["target_at"].iloc[-1].isoformat(),
+            "test_start": holdout.index[0].isoformat(),
+            "last_test_target": holdout["target_at"].iloc[-1].isoformat(),
+        }
+    )
     predictions = holdout[["target_at", "label_up"]].assign(p_up=scores)
     return TrainingResult(model, metrics, predictions)
