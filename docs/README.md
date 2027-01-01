@@ -9,6 +9,7 @@ The English guides below describe the current snapshot interface and project rul
 | [Quick start](QUICKSTART.md) | Install in MT5, export results, run external readers, and choose Python dependencies |
 | [Snapshot API](SNAPSHOT_API.md) | Configure the manager, retrieve typed results, and handle readiness |
 | [MSNR 2.0](MSNR.md) | Set up levels, confirm a higher rejection on a lower timeframe, and read Storyline records |
+| [MSNR in Python](MSNR_PYTHON.md) | Replay OHLC bars or turn an export EA snapshot into a pandas feature row |
 | [Detection rules](ICT_RULES.md) | Exact project definitions, defaults, confirmation, and lifecycle behavior |
 | [Data contract](DATA_CONTRACT.md) | JSON fields, schema versions, broker timestamps, and sample output |
 | [MQL5 core architecture](MQL5_CORE.md) | Internal responsibilities, lifecycle, update data flow, and regression boundaries |
