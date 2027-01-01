@@ -81,4 +81,37 @@ void SmcClearMSNRLevels(SmcSnapshot &snapshot)
       SmcClearPatternRecords(snapshot,(ENUM_SMC_CONCEPT)i);
   }
 
+// The engine validates the primary history before dispatch. Only live levels
+// are emitted, so replay never needs pairs older than the configured lifetime.
+void SmcDetectMSNRLevels(const MqlRates &rates[],SmcSnapshot &snapshot,const double tick)
+  {
+   SmcClearMSNRLevels(snapshot);
+   if(!snapshot.config.IsMSNREnabled())
+     {
+      SmcMSNRLevelStatus(snapshot,SMC_STATUS_DISABLED,0,"Disabled by configuration");
+      return;
+     }
+   int count = ArraySize(rates);
+   if(count < 2)
+     {
+      SmcMSNRLevelStatus(snapshot,SMC_STATUS_NOT_READY,0,"MSNR requires two closed candles");
+      return;
+     }
+   int first = MathMax(1,count-1-snapshot.config.maxZoneAge);
+   for(int i = first; i < count; i++)
+     {
+      SmcRecord level;
+      if(!SmcMSNRLevel(rates[i-1],rates[i],snapshot.symbol,snapshot.timeframe,level)) continue;
+      for(int j = i+1; j < count; j++)
+         SmcAdvanceMSNR(level,rates[j],SmcBarClosedAt(rates[j].time,snapshot.timeframe),tick);
+      if(!SmcAppendRecord(snapshot,level))
+        {
+         SmcClearMSNRLevels(snapshot);
+         SmcMSNRLevelStatus(snapshot,SMC_STATUS_ERROR,0,"Cannot store MSNR levels");
+         return;
+        }
+     }
+   SmcMSNRLevelStatus(snapshot,SMC_STATUS_READY,snapshot.asOf);
+  }
+
 #endif
