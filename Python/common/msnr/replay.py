@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from .bars import MSNRConfig, candles, normalize
-from .features import feature_row
+from .features import FEATURE_COLUMNS, feature_row
 from .levels import LevelBook, pair
 from .story import StoryTracker
 
@@ -34,7 +34,8 @@ def replay_normalized(
     if len(primary) < 2:
         raise ValueError("MSNR requires at least two closed primary candles")
     book = LevelBook(config)
-    rows = []
+    rows = np.empty((len(primary) - 1, len(FEATURE_COLUMNS)), dtype=float)
+    first_open = primary["datetime"].iat[0]
     previous = None
     for index, bar in enumerate(candles(primary)):
         while pending is not None and pending.end <= bar.end:
@@ -44,22 +45,24 @@ def replay_normalized(
             formed = pair(previous, bar, index)
             tracker.primary_close(bar, index, formed)
             story = tracker.current()
-            if story is not None and story.rejected < primary["datetime"].iat[0]:
+            if story is not None and story.rejected < first_open:
                 story = None
             book.update(bar, index, formed)
-            rows.append(
-                feature_row(
-                    bar.end,
-                    bar.close,
-                    config.tick_size,
-                    book.levels,
-                    story,
-                    tracker.count >= 3,
-                )
+            row = feature_row(
+                bar.end,
+                bar.close,
+                config.tick_size,
+                book.levels,
+                story,
+                tracker.count >= 3,
             )
+            rows[index - 1] = [row[key] for key in FEATURE_COLUMNS]
         previous = bar
     result = pd.DataFrame(
-        rows, index=pd.DatetimeIndex(primary["as_of"].iloc[1:]), dtype=float
+        rows,
+        index=pd.DatetimeIndex(primary["as_of"].iloc[1:]),
+        columns=FEATURE_COLUMNS,
+        copy=False,
     )
     if not np.isfinite(result.to_numpy()).all():
         raise ValueError(
