@@ -89,6 +89,24 @@ def profile_fingerprint(root: Path, profile: str) -> str:
     return hashlib.sha256(json.dumps(definition, sort_keys=True).encode()).hexdigest()
 
 
+def verify_reader_evidence(evidence: dict) -> None:
+    """Require successful builds, unit tests and CLI checks on the shared fixture."""
+    if not isinstance(evidence, dict) or evidence.get("success") is not True or evidence.get("completed") is not True:
+        raise ValueError("Reader validation did not complete successfully.")
+    checks = evidence.get("checks")
+    if (not isinstance(checks, list) or evidence.get("languages") != list(EXAMPLE_LANGUAGES)
+            or [check.get("language") for check in checks] != list(EXAMPLE_LANGUAGES)):
+        raise ValueError("Reader results must cover all six languages.")
+    if any(check.get("success") is not True or type(check.get("assertions")) is not int
+           or check["assertions"] <= 0 for check in checks):
+        raise ValueError("Missing reader assertions.")
+    versions = evidence.get("versions")
+    tools = ("python", "node", "npm", "go", "dotnet", "cargo", "rustc", "mvn", "java")
+    if not isinstance(versions, dict) or any(not isinstance(versions.get(key), str) or not versions[key]
+                                             for key in tools):
+        raise ValueError("Missing reader tool versions.")
+
+
 def verify_end_to_end_evidence(evidence: dict) -> None:
     if not isinstance(evidence, dict) or evidence.get("success") is not True or evidence.get("completed") is not True:
         raise ValueError("End-to-end validation did not produce complete success evidence.")
@@ -132,6 +150,10 @@ def run_check(root: Path, name: str, command: list[str]) -> dict:
         print(output, end="" if output.endswith("\n") else "\n", flush=True)
         check = {"name": name, "command": command, "returncode": result.returncode,
                  "success": result.returncode == 0, "output": output[-12000:]}
+        if name == "readers" and check["success"]:
+            evidence = json.loads((root / ".validation/examples-report.json").read_text(encoding="utf-8"))
+            verify_reader_evidence(evidence)
+            check["evidence"] = evidence
         if name == "mt5-examples" and check["success"]:
             evidence = json.loads((root / ".validation/end-to-end.json").read_text(encoding="utf-8"))
             verify_end_to_end_evidence(evidence)
