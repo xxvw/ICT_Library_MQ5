@@ -39,17 +39,10 @@ void EngineRates(MqlRates &rates[], const int count)
      }
   }
 
-int EngineModuleIndex(const SmcSnapshot &snapshot, const ENUM_SMC_CONCEPT concept)
-  {
-   for(int i = 0; i < ArraySize(snapshot.modules); i++)
-      if(snapshot.modules[i].concept == concept) return i;
-   return -1;
-  }
-
 void EngineModuleIs(const SmcSnapshot &snapshot, const ENUM_SMC_CONCEPT concept,
                     const ENUM_SMC_STATUS status, const string label)
   {
-   int index = EngineModuleIndex(snapshot, concept);
+   int index = snapshot.ModuleIndex(concept);
    TestAssert(index >= 0, label + " module is present");
    if(index >= 0) TestEqual(snapshot.modules[index].status, status, label);
   }
@@ -257,8 +250,8 @@ void EngineTestFinalization()
       TestAssert(snapshot.records[1].id == "other-concept", "sort uses concept after identical timestamps");
       TestAssert(snapshot.records[2].id == "latest", "sort places latest confirmation last");
      }
-   int displaced = EngineModuleIndex(snapshot, ICT_DISPLACEMENT);
-   int shifted = EngineModuleIndex(snapshot, ICT_MSS);
+   int displaced = snapshot.ModuleIndex(ICT_DISPLACEMENT);
+   int shifted = snapshot.ModuleIndex(ICT_MSS);
    TestAssert(displaced >= 0 && shifted >= 0, "finalization preserves module statuses");
    if(displaced >= 0) TestAssert(snapshot.modules[displaced].truncated, "capped module is marked truncated");
    if(shifted >= 0) TestAssert(!snapshot.modules[shifted].truncated, "uncapped module remains complete");
