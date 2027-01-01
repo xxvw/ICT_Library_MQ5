@@ -118,5 +118,18 @@ void OnStart()
    SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
    TestAssert(snapshot.Latest(MSNR_STORYLINE,story) && story.state == "PENDING" &&
               story.id == storyID && story.secondaryId == "","prefix remains pending under same ID");
+   ArrayResize(rates,3);
+   MSNRBar(rates[0],12,102,105,102,105);
+   MSNRBar(rates[1],13,105,103,102,105);
+   MSNRBar(rates[2],14,103,106,102,107);
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   TestAssert(snapshot.Latest(MSNR_STORYLINE,story) && story.state == "PENDING",
+              "break on the rejection candle close is too early");
+   ArrayResize(rates,4);
+   MSNRBar(rates[3],15,106,107,105,108);
+   snapshot.asOf = rates[3].time+60;
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   TestAssert(snapshot.Latest(MSNR_STORYLINE,story) && story.state == "PENDING",
+              "the previously broken A cannot confirm again");
    TestFinish();
   }
