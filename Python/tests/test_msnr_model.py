@@ -64,3 +64,29 @@ class ModelTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 self.model.predict_proba(invalid)
+
+    def test_snapshot_identity(self):
+        at = "2026-01-05T00:02:00"
+        document = {
+            "symbol": "TEST",
+            "timeframe": "M1",
+            "status": "READY",
+            "time_basis": "broker",
+            "schema_version": "1.0",
+            "config": {"max_zone_age": 200, "max_records_per_concept": 100},
+            "as_of": at,
+            "records": [],
+            "modules": [
+                {"concept": name, "as_of": at, "status": "READY"}
+                for name in ("MSNR_A", "MSNR_V", "MSNR_GAP")
+            ],
+        }
+        self.assertEqual(self.model.predict_snapshot(document, close=101), 0.5)
+        for change in (
+            {"symbol": "OTHER"},
+            {"timeframe": "M5"},
+            {"config": document["config"] | {"max_zone_age": 10}},
+            {"config": document["config"] | {"msnr_higher_timeframe": "H1"}},
+        ):
+            with self.assertRaises(ValueError):
+                self.model.predict_snapshot(document | change, close=101)
