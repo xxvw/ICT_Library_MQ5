@@ -53,4 +53,39 @@ bool SmcMSNRInvalidated(const MqlRates &higher[],const int count,const int rejec
    return false;
   }
 
+// Track the latest opposing primary pivot, including breaks before the
+// rejection. Never reuse an old break or confirm on the rejection close.
+bool SmcMSNRConfirmation(const MqlRates &rates[],const SmcSnapshot &snapshot,
+                         const double tick,SmcRecord &story)
+  {
+   SmcRecord pivot;
+   int formed = -1;
+   for(int i = 1; i < ArraySize(rates); i++)
+     {
+      if(formed >= 0 && i-formed > snapshot.config.maxZoneAge) formed = -1;
+      if(formed >= 0 && SmcMSNRBreak(pivot,rates[i].close,tick))
+        {
+         if(rates[i].time >= story.confirmedAt)
+           {
+            story.state = "CONFIRMED";
+            story.secondaryId = pivot.id;
+            story.referencePrice = story.direction > 0 ? pivot.upper : pivot.lower;
+            story.comparisonPrice = rates[i].close;
+            story.updatedAt = SmcBarClosedAt(rates[i].time,snapshot.timeframe);
+            return true;
+           }
+         formed = -1;
+        }
+      ENUM_SMC_CONCEPT shape;
+      int direction;
+      if(SmcMSNRPair(rates[i-1],rates[i],shape,direction) && shape != MSNR_GAP &&
+         direction == -story.direction)
+        {
+         SmcMSNRLevel(rates[i-1],rates[i],snapshot.symbol,snapshot.timeframe,pivot);
+         formed = i;
+        }
+     }
+   return false;
+  }
+
 #endif
