@@ -101,7 +101,7 @@ python tools/setup_hooks.py
 python tools/check_all.py
 ```
 
-Full validation also requires MetaEditor/MT5 and the sample-language toolchains; follow the [development guide](docs/DEVELOPMENT.md). Missing tools and interrupted checks fail validation.
+Default checks use all six reader toolchains and leave MT5 closed. Run `--profile full` on a separate test desktop for MetaEditor compilation and MT5 execution. See the [development guide](docs/DEVELOPMENT.md).
 
 Python CSV processing, terminal connectivity, and ML training have separate dependency sets. See [quick start: Python](docs/QUICKSTART.md#python-data-and-training).
 

@@ -101,7 +101,7 @@ python tools/setup_hooks.py
 python tools/check_all.py
 ```
 
-完全な検証にはMetaEditor/MT5と各サンプル言語のツールチェーンも必要です。[開発ガイド](docs/DEVELOPMENT.md)に従って準備してください。ツール不足や検証の中断は失敗として扱います。
+通常の検証では6言語のリーダーをテストし、MT5は起動しません。MetaEditorでのコンパイルとMT5実行テストは、作業用画面とは別の環境で `--profile full` を指定したときに行います。[開発ガイド](docs/DEVELOPMENT.md)
 
 PythonのCSV処理、MT5直接接続、ML学習の依存関係は分離しています。[Pythonの導入手順](docs/QUICKSTART.md#python-data-and-training)を参照してください。
 

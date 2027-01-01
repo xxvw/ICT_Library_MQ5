@@ -103,7 +103,7 @@ python tools/setup_hooks.py
 python tools/check_all.py
 ```
 
-La validación completa también requiere MetaEditor/MT5 y las herramientas de los lenguajes de ejemplo; sigue la [guía de desarrollo](docs/DEVELOPMENT.md). Las herramientas ausentes y las comprobaciones interrumpidas hacen que la validación falle.
+La validación predeterminada prueba los seis lectores sin abrir MT5. Usa `--profile full` en un escritorio de pruebas independiente para compilar con MetaEditor y ejecutar MT5. Consulta la [guía de desarrollo](docs/DEVELOPMENT.md).
 
 El procesamiento de CSV con Python, la conexión al terminal y el entrenamiento de modelos de aprendizaje automático tienen dependencias separadas. Consulta [inicio rápido: Python](docs/QUICKSTART.md#python-data-and-training).
 
