@@ -82,7 +82,10 @@ void TestSnapshotContract()
    record.lower = 1.12;
    TestAssert(!SmcAppendRecord(snapshot, record), "reversed bounds rejected");
    TestAssert(SmcSetModuleStatus(snapshot, ICT_FVG, SMC_STATUS_READY), "module inserted");
+   TestAssert(snapshot.IsReady(ICT_FVG), "ready module is available");
+   TestAssert(!snapshot.IsReady(ICT_BPR), "absent module is unavailable");
    TestAssert(SmcSetModuleStatus(snapshot, ICT_FVG, SMC_STATUS_PARTIAL, 0, true, "capped"), "module updated");
+   TestAssert(!snapshot.IsReady(ICT_FVG), "partial module is unavailable");
    TestEqual(ArraySize(snapshot.modules), 1, "module identity unique");
    TestAssert(snapshot.modules[0].truncated && snapshot.modules[0].message == "capped", "module metadata updated");
   }
