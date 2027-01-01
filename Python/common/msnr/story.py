@@ -79,6 +79,13 @@ class StoryTracker:
             if index - pivot.index > self.config.max_zone_age:
                 del self.pivots[side]
             elif broken(pivot, bar.close, self.config.tick_size):
+                for story in self.stories:
+                    if story.invalid or story.confirmed is not None:
+                        continue
+                    if story.parent.side == -side and bar.time >= story.rejected:
+                        story.confirmed = bar.end
+                        story.target = pivot.upper if side < 0 else pivot.lower
+                        story.breakout = bar.close
                 del self.pivots[side]
         if formed is not None and formed.concept != "MSNR_GAP":
             # A role flip in the level book must never flip the original pivot.
