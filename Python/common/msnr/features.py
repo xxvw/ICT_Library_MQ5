@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections import Counter
 
+import pandas as pd
+
 from .levels import Level, SHAPES
 
 
@@ -32,8 +34,14 @@ def nearest(levels: list[Level], side: int, close: float) -> Level | None:
     )
 
 
-def zone_features(level: Level | None, close: float, tick: float) -> dict[str, float]:
+def zone_features(
+    level: Level | None, close: float, tick: float, at: pd.Timestamp
+) -> dict[str, float]:
     return {
+        "age_minutes": (at - level.formed).total_seconds() / 60 if level else 0,
+        "since_update_minutes": (at - level.updated).total_seconds() / 60
+        if level
+        else 0,
         "is_a": int(bool(level and level.concept == "MSNR_A")),
         "is_v": int(bool(level and level.concept == "MSNR_V")),
         "is_gap": int(bool(level and level.concept == "MSNR_GAP")),
