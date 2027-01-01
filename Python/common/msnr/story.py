@@ -38,6 +38,10 @@ class StoryTracker:
     def higher_close(self, bar: Bar) -> None:
         cutoff = self.count - self.config.max_zone_age
         tick = self.config.tick_size
+        self.stories = [s for s in self.stories if s.parent.index >= cutoff]
+        for story in self.stories:
+            if broken(story.parent, bar.close, tick):
+                story.invalid = True
         fresh = []
         for level in self.fresh:
             if level.index < cutoff or broken(level, bar.close, tick):
