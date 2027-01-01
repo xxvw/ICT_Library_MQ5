@@ -6,6 +6,8 @@ Biblioteca MQL5 con licencia MIT para detectar y consultar patrones Smart Money 
 
 La detección utiliza velas cerradas y la hora del bróker. Las reglas numéricas son definiciones explícitas y configurables del proyecto; consulta las [reglas de detección](docs/ICT_RULES.md).
 
+Consulta la [guía de MSNR 2.0 en inglés](docs/MSNR.md). Activa `InpEnableMSNR` para obtener niveles A, V y GAP, su primer contacto y los cambios de función. En un gráfico M15, `InpMSNRHigher = PERIOD_H4` activa los niveles y Storyline para confirmar en M15 los rechazos de H4. Ambas funciones están desactivadas por defecto.
+
 ## Qué incluye
 
 | Área | Funcionalidades |
