@@ -88,6 +88,8 @@ public:
    bool              Init(const string symbol,const ENUM_TIMEFRAMES timeframe,const SmcConfig &config);
    bool              Update();
    bool              GetSnapshot(SmcSnapshot &snapshot) const;
+   bool              GetLatest(const ENUM_SMC_CONCEPT concept,SmcRecord &record,
+                               const bool activeOnly = true) const;
    ENUM_SMC_STATUS   GetStatus() const { return m_snapshot.status; }
    void              Clean();
 
@@ -353,6 +355,18 @@ bool CSmcManager::GetSnapshot(SmcSnapshot &snapshot) const
    if(!m_hasSnapshot) return false;
    snapshot = m_snapshot;
    return true;
+  }
+
+// Read one ready module without copying the entire snapshot. A failed
+// evaluation must never expose a previously cached record.
+bool CSmcManager::GetLatest(const ENUM_SMC_CONCEPT concept,SmcRecord &record,const bool activeOnly) const
+  {
+   if(!m_hasSnapshot || m_snapshot.status == SMC_STATUS_ERROR || !m_snapshot.IsReady(concept))
+     {
+      record.Init();
+      return false;
+     }
+   return m_snapshot.Latest(concept,record,activeOnly);
   }
 
 bool CSmcManager::EvaluateICT(const SmcHistoryContext &context)
