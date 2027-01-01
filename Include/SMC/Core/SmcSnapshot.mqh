@@ -320,6 +320,13 @@ struct SmcSnapshot
    SmcModuleStatus modules[];
    SmcRecord records[];
 
+   int ModuleIndex(const ENUM_SMC_CONCEPT concept) const
+     {
+      for(int i = 0; i < ArraySize(modules); i++)
+         if(modules[i].concept == concept) return i;
+      return -1;
+     }
+
    void Reset()
      {
       symbol = "";
@@ -382,9 +389,7 @@ bool SmcSetModuleStatus(SmcSnapshot &snapshot, const ENUM_SMC_CONCEPT concept,
                         const bool truncated = false, const string message = "")
   {
    int count = ArraySize(snapshot.modules);
-   int index = -1;
-   for(int i = 0; i < count; i++)
-      if(snapshot.modules[i].concept == concept) { index = i; break; }
+   int index = snapshot.ModuleIndex(concept);
    if(index < 0)
      {
       if(ArrayResize(snapshot.modules, count + 1) != count + 1) return false;
