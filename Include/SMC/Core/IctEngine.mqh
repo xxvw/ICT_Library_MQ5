@@ -10,7 +10,7 @@
 #include "../ICT/BalancedPriceRange.mqh"
 #include "../ICT/SMTDivergence.mqh"
 #include "../ICT/SessionRanges.mqh"
-#include "../ICT/MSNR.mqh"
+#include "../ICT/MSNRStoryline.mqh"
 #include "../ICT/PowerOfThree.mqh"
 
 bool SmcConceptEnabled(const ENUM_SMC_CONCEPT concept,const SmcConfig &config)
@@ -172,8 +172,9 @@ void SmcFinalizeSnapshot(SmcSnapshot &snapshot,const MqlRates &rates[])
 // Daily/weekly arrays include the current period for its open/time only. All
 // other arrays exclude forming bars. coverageStart/End attest a synchronized,
 // successful M1 request, including legitimate weekends without traded bars.
-bool SmcEvaluateICT(const MqlRates &rates[],const MqlRates &daily[],const MqlRates &weekly[],
-                    const MqlRates &minutes[],const MqlRates &companion[],const SmcConfig &config,
+bool SmcEvaluateWithHigher(const MqlRates &rates[],const MqlRates &daily[],const MqlRates &weekly[],
+                    const MqlRates &minutes[],const MqlRates &companion[],const MqlRates &higher[],
+                    const SmcConfig &config,
                     const string symbol,const ENUM_TIMEFRAMES timeframe,const double tick,
                     const double pip,const double companionTick,SmcSnapshot &snapshot,
                     const datetime coverageStart = 0,const datetime coverageEnd = 0)
@@ -211,10 +212,22 @@ bool SmcEvaluateICT(const MqlRates &rates[],const MqlRates &daily[],const MqlRat
    SmcDetectSMT(rates,companion,config,symbol,timeframe,tick,companionTick,snapshot);
    SmcDetectPO3(rates,minutes,config,symbol,timeframe,tick,snapshot,coverageStart,coverageEnd);
    SmcDetectMSNRLevels(rates,snapshot,tick);
-   SmcSetModuleStatus(snapshot,MSNR_STORYLINE,config.HasStoryline() ? SMC_STATUS_NOT_READY : SMC_STATUS_DISABLED,
-                      0,false,config.HasStoryline() ? "Higher timeframe history required" : "Disabled by configuration");
+   SmcDetectMSNRStoryline(rates,higher,snapshot,tick);
    SmcFinalizeSnapshot(snapshot,rates);
    return snapshot.status == SMC_STATUS_READY;
+  }
+
+// Keep the original replay entry point. Without supplied higher candles
+// requested Storyline data remains explicitly unavailable.
+bool SmcEvaluateICT(const MqlRates &rates[],const MqlRates &daily[],const MqlRates &weekly[],
+                    const MqlRates &minutes[],const MqlRates &companion[],const SmcConfig &config,
+                    const string symbol,const ENUM_TIMEFRAMES timeframe,const double tick,
+                    const double pip,const double companionTick,SmcSnapshot &snapshot,
+                    const datetime coverageStart = 0,const datetime coverageEnd = 0)
+  {
+   MqlRates empty[];
+   return SmcEvaluateWithHigher(rates,daily,weekly,minutes,companion,empty,config,symbol,timeframe,
+                                tick,pip,companionTick,snapshot,coverageStart,coverageEnd);
   }
 
 #endif
