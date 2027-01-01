@@ -215,7 +215,7 @@ bool CSmcManager::InitModules(const string symbol,const ENUM_TIMEFRAMES timefram
      }
    SmcUnavailableSnapshot(m_snapshot,config,m_symbol,m_timeframe,SMC_STATUS_NOT_READY,"Update has not run",true);
    // Legacy OB/FVG probability baselines consume 20 preceding candles.
-   const int window = config.lookbackBars+MathMax(config.WarmupBars(),23);
+   const int window = config.EvaluationBars();
    if(!CreateLegacyModules(window) || !CreateAnalysisModules())
      {
       ReleaseModules();
