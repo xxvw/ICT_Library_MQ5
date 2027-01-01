@@ -106,3 +106,16 @@ print(model.predict_proba(X_test).tail())
 ```
 
 For a different estimator, fit on `X_train` and `y_train`. Select inputs by `FEATURE_COLUMNS` to keep both future fields out of the model. Fit imputation and scaling on the training rows alone.
+
+## Score a new close
+
+From the repository root, use either the updated CSV histories or an [EA snapshot](#read-an-ea-snapshot) from that close. Supply the exact stored symbol for CSV input. Check your file intervals manually because the OHLC files carry no symbol or timeframe metadata.
+
+```sh
+python Python/16_msnr.py predict --model data/eurusd.msnr.json --symbol EURUSD --csv data/EURUSD_M15.csv --higher-csv data/EURUSD_H4.csv
+python Python/16_msnr.py predict --model data/eurusd.msnr.json --snapshot data/EURUSD_M15.json --close 1.08235
+```
+
+Replace the second command's close with the actual price at `as_of`. Snapshot mode checks the symbol, primary and higher timeframes, zone age and record cap. Storyline models require a ready Storyline module even if it has no current record. The CLI prints the estimated probability `p_up` together with its timestamp, symbol, timeframe and target definition. In Python use `model.predict_snapshot(snapshot, close=1.08235)` with the validated snapshot and matching price.
+
+The `msnr-logistic-v1` JSON file stores the target, detector settings, ordered input names, means, scales, weights and intercept. For another language, standardize each ordered input with `(x - mean) / scale`, multiply by its weight, sum, add the intercept and apply the logistic sigmoid. The positive class is `label_up = 1`. Python inference uses the data dependencies only. No terminal, model conversion or order execution is involved.
