@@ -2,6 +2,7 @@
 #ifndef __SMC_ICT_SMT_DIVERGENCE_MQH__
 #define __SMC_ICT_SMT_DIVERGENCE_MQH__
 
+#include "../Core/ClosedBars.mqh"
 #include "../Core/SmcSnapshot.mqh"
 
 void SmcClearSMT(SmcSnapshot &snapshot)
@@ -47,17 +48,7 @@ bool SmcSMTReachesTick(const double change, const double tick)
 
 bool SmcSMTHistoryValid(const MqlRates &rates[])
   {
-   if(ArrayGetAsSeries(rates)) return false;
-   for(int i = 0; i < ArraySize(rates); i++)
-     {
-      if(rates[i].time <= 0 || (i > 0 && rates[i].time <= rates[i-1].time) ||
-         !MathIsValidNumber(rates[i].open) || !MathIsValidNumber(rates[i].high) ||
-         !MathIsValidNumber(rates[i].low) || !MathIsValidNumber(rates[i].close) ||
-         rates[i].high < MathMax(rates[i].open, rates[i].close) ||
-         rates[i].low > MathMin(rates[i].open, rates[i].close) || rates[i].low > rates[i].high)
-         return false;
-     }
-   return true;
+   return SmcValidBars(rates);
   }
 
 // All bars are chronological and closed. The snapshot watermark is the close
