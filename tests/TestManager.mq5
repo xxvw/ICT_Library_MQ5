@@ -171,6 +171,24 @@ void OnStart()
    manager.GetSnapshot(snapshot);
    TestAssert(ManagerSameRecords(previous,snapshot),"reinitialization reproduces complete typed snapshot");
 
+   config.msnrHigherTimeframe=PERIOD_M1;
+   TestAssert(!manager.Init(symbol,PERIOD_M1,config),"Storyline rejects equal frames");
+   config.msnrHigherTimeframe=PERIOD_M5;
+   TestAssert(manager.Init(symbol,PERIOD_M1,config),"Storyline manager initializes");
+   ready=false;
+   for(int attempt=0;attempt<20 && !ready;attempt++)
+     {
+      ready=manager.Update();
+      if(!ready) Sleep(50);
+     }
+   TestAssert(ready && manager.GetSnapshot(snapshot) && snapshot.IsReady(MSNR_STORYLINE),
+              "manager supplies higher history to replay");
+   SmcRecord gap;
+   TestAssert(snapshot.Latest(MSNR_GAP,gap),"primary GAP available with Storyline");
+   int gapIndex=snapshot.ModuleIndex(MSNR_GAP);
+   TestAssert(gapIndex>=0 && snapshot.modules[gapIndex].truncated,"MSNR output respects per-concept limit");
+   config.msnrHigherTimeframe=PERIOD_CURRENT;
+
    TestAssert(!manager.Init("SMC_MANAGER_MISSING_PRIMARY",PERIOD_M1,config),"module init failure after prior success");
    TestAssert(!manager.IsInitialized(),"failed module init leaves manager uninitialized");
    TestEqual(manager.GetStatus(),SMC_STATUS_ERROR,"legacy module init failure preserves error status");
