@@ -10,28 +10,31 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
-from check_all import (REPORT_SCHEMA_VERSION, REQUIRED_PROFILE, ROOT, git,
+from check_all import (REPORT_SCHEMA_VERSION, ROOT, git,
                        normalized_command, profile_commands, profile_fingerprint, require_clean,
-                       verify_end_to_end_evidence)
+                       verify_end_to_end_evidence, verify_reader_evidence)
 
 
 def verify_report(report: dict, head: str, base: str, pull: dict) -> None:
-    if report.get("schema_version") != REPORT_SCHEMA_VERSION or report.get("profile") != REQUIRED_PROFILE:
-        raise ValueError(f"A current {REQUIRED_PROFILE} validation report is required.")
+    profile = report.get("profile")
+    if report.get("schema_version") != REPORT_SCHEMA_VERSION or profile not in ("code", "full"):
+        raise ValueError("A current code or full validation report is required.")
     if report.get("success") is not True or report.get("completed") is not True:
         raise ValueError("Validation failed or did not complete.")
-    expected_commands = profile_commands(ROOT, REQUIRED_PROFILE)
+    expected_commands = profile_commands(ROOT, profile)
     expected = [name for name, _ in expected_commands]
     checks = report.get("checks", [])
     if [check.get("name") for check in checks] != expected:
         raise ValueError("The report does not contain every required check.")
     if any(check.get("success") is not True or check.get("returncode") != 0 for check in checks):
         raise ValueError("A required check failed or was not run.")
-    if report.get("profile_fingerprint") != profile_fingerprint(ROOT, REQUIRED_PROFILE):
-        raise ValueError("The required profile or validation tools changed; rerun full validation.")
+    if report.get("profile_fingerprint") != profile_fingerprint(ROOT, profile):
+        raise ValueError("The validation profile changed. Run validation again.")
     for check, (_, command) in zip(checks, expected_commands):
         if normalized_command(check.get("command", [])) != normalized_command(command):
-            raise ValueError("A check used different command arguments; rerun full validation.")
+            raise ValueError("Check arguments changed. Run validation again.")
+        if check["name"] == "readers":
+            verify_reader_evidence(check.get("evidence"))
         if check["name"] == "mt5-examples":
             verify_end_to_end_evidence(check.get("evidence"))
     if not isinstance(report.get("environment"), dict) or not report["environment"].get("python"):
@@ -71,10 +74,11 @@ def main() -> int:
         require_clean(ROOT)
         if git(ROOT, "rev-parse", "HEAD") != head:
             raise ValueError("HEAD changed while checking the report.")
+        scope = "Code checks only (no MT5)" if report["profile"] == "code" else "Full checks including MT5"
         subprocess.run([
             "gh", "api", "--hostname", hostname, "--method", "POST", f"repos/{repository}/statuses/{head}",
             "-f", "state=success", "-f", "context=local/validation",
-            "-f", f"description=Local {REQUIRED_PROFILE} checks passed against main {base[:12]}",
+            "-f", f"description={scope} passed against main {base[:12]}",
         ], cwd=ROOT, check=True)
         print(f"Published local/validation for {head} (PR #{args.pr}).")
         return 0
