@@ -140,6 +140,8 @@ struct SmcConfig
    bool   enableCS;
    bool   enableVIX;
    SmcSessionConfig sessions[3];
+   bool   enableMSNR;
+   ENUM_TIMEFRAMES msnrHigherTimeframe;
 
    void SetDefaults()
      {
@@ -165,6 +167,8 @@ struct SmcConfig
       enableBPR = true;
       enableCS = false;
       enableVIX = false;
+      enableMSNR = false;
+      msnrHigherTimeframe = PERIOD_CURRENT;
       sessions[0].name = "Asian";
       sessions[0].startMinute = 0;
       sessions[0].endMinute = 480;
@@ -180,6 +184,10 @@ struct SmcConfig
 
    // Supplying a comparison symbol opts into SMT without a second switch.
    bool IsSMTEnabled() const { return enableSMT || smtSymbol != ""; }
+
+   // An explicit higher timeframe enables both levels and Storyline.
+   bool HasStoryline() const { return msnrHigherTimeframe != PERIOD_CURRENT; }
+   bool IsMSNREnabled() const { return enableMSNR || HasStoryline(); }
 
    // Finite, conservative dependency horizon before the visible lookback.
    // Keep FVG and derived IFVG lifetimes, opposite FVG window, swing confirmation,
