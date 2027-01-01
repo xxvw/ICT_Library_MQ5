@@ -333,6 +333,19 @@ struct SmcSnapshot
       return i >= 0 && modules[i].status == SMC_STATUS_READY;
      }
 
+   // Finalized records are ordered by confirmation time. Clear stale output on a miss.
+   bool Latest(const ENUM_SMC_CONCEPT concept, SmcRecord &result, const bool activeOnly = true) const
+     {
+      for(int i = ArraySize(records)-1; i >= 0; i--)
+         if(records[i].concept == concept && (!activeOnly || records[i].active))
+           {
+            result = records[i];
+            return true;
+           }
+      result.Init();
+      return false;
+     }
+
    void Reset()
      {
       symbol = "";
