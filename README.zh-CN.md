@@ -101,7 +101,7 @@ python tools/setup_hooks.py
 python tools/check_all.py
 ```
 
-完整验证还需要 MetaEditor/MT5 和示例语言的工具链，请遵循[开发指南](docs/DEVELOPMENT.md)。缺少工具或检查中断均视为验证失败。
+默认验证使用六种语言的工具链，不会启动 MT5。如需在 MetaEditor 中编译并运行 MT5 测试，请在独立的测试桌面上指定 `--profile full`。详见[开发指南](docs/DEVELOPMENT.md)。
 
 Python CSV 处理、终端连接和机器学习训练各有独立的依赖集。请参阅[快速入门：Python](docs/QUICKSTART.md#python-data-and-training)。
 
