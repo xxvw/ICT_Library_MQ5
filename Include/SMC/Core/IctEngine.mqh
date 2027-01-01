@@ -2,6 +2,7 @@
 #ifndef __SMC_ICT_ENGINE_MQH__
 #define __SMC_ICT_ENGINE_MQH__
 
+#include "ClosedBars.mqh"
 #include "SmcSnapshot.mqh"
 #include "../ICT/Displacement.mqh"
 #include "../ICT/MarketStructureShift.mqh"
@@ -182,16 +183,11 @@ bool SmcEvaluateICT(const MqlRates &rates[],const MqlRates &daily[],const MqlRat
       return false;
      }
    int count = ArraySize(rates);
-   for(int i = 0; i < count; i++)
-      if(rates[i].time <= 0 || (i > 0 && rates[i].time <= rates[i-1].time) ||
-         !MathIsValidNumber(rates[i].open) || !MathIsValidNumber(rates[i].close) ||
-         !MathIsValidNumber(rates[i].high) || !MathIsValidNumber(rates[i].low) ||
-         rates[i].high < MathMax(rates[i].open,rates[i].close) ||
-         rates[i].low > MathMin(rates[i].open,rates[i].close) || rates[i].low > rates[i].high)
-        {
-         SmcUnavailableSnapshot(snapshot,config,symbol,timeframe,SMC_STATUS_ERROR,"Invalid chronological primary OHLC");
-         return false;
-        }
+   if(!SmcValidBars(rates))
+     {
+      SmcUnavailableSnapshot(snapshot,config,symbol,timeframe,SMC_STATUS_ERROR,"Invalid chronological primary OHLC");
+      return false;
+     }
    if(count < config.lookbackBars+config.WarmupBars())
      {
       SmcUnavailableSnapshot(snapshot,config,symbol,timeframe,SMC_STATUS_NOT_READY,"Primary history is shorter than lookback plus warmup");
