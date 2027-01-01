@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 import pandas as pd
 
-from .bars import Bar
-from .levels import Level, touches
+from .bars import Bar, MSNRConfig
+from .levels import Level, broken, pair, touches
 
 
 def rejects(level: Level, bar: Bar) -> bool:
@@ -25,3 +25,31 @@ class Story:
     target: float = 0.0
     breakout: float = 0.0
     invalid: bool = False
+
+
+class StoryTracker:
+    def __init__(self, config: MSNRConfig):
+        self.config = config
+        self.fresh: list[Level] = []
+        self.stories: list[Story] = []
+        self.previous: Bar | None = None
+        self.count = 0
+
+    def higher_close(self, bar: Bar) -> None:
+        cutoff = self.count - self.config.max_zone_age
+        tick = self.config.tick_size
+        fresh = []
+        for level in self.fresh:
+            if level.index < cutoff or broken(level, bar.close, tick):
+                continue
+            if rejects(level, bar):
+                self.stories.append(Story(level, bar.end))
+            elif not touches(level, bar):
+                fresh.append(level)
+        if self.previous is not None:
+            level = pair(self.previous, bar, self.count)
+            if level is not None and level.concept != "MSNR_GAP":
+                fresh.append(level)
+        self.fresh = fresh
+        self.previous = bar
+        self.count += 1
