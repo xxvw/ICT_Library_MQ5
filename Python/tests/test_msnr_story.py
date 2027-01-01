@@ -7,6 +7,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from common.msnr.bars import Bar, MSNRConfig
+from common.msnr.levels import pair
 from common.msnr.story import StoryTracker
 
 
@@ -60,3 +61,13 @@ class StoryTests(unittest.TestCase):
         t = bullish()
         t.higher_close(candle(15, 103, 98, 97, 103))
         self.assertIsNone(t.current())
+
+    def test_bullish_confirmation(self):
+        t = bullish()
+        a = candle(13, 102, 105, 102, 105, 1)
+        b = candle(14, 105, 103, 102, 105, 1)
+        t.primary_close(b, 1, pair(a, b, 1))
+        t.primary_close(candle(15, 103, 106, 102, 107, 1), 2, None)
+        story = t.current()
+        self.assertEqual(story.confirmed, pd.Timestamp("2026-01-05 00:16"))
+        self.assertEqual((story.target, story.breakout), (105, 106))
