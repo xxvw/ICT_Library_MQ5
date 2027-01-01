@@ -62,3 +62,13 @@ class DatasetTests(unittest.TestCase):
             original[list(FEATURE_COLUMNS)], altered[list(FEATURE_COLUMNS)]
         )
         self.assertNotEqual(original.label_up.iloc[-1], altered.label_up.iloc[-1])
+
+    def test_warmup(self):
+        higher = sample(4)
+        higher["datetime"] = pd.date_range("2026-01-05", periods=4, freq="5min")
+        config = MSNRConfig("M1", 1, "M5")
+        data = make_dataset(sample(25), config, higher)
+        self.assertEqual(data.index[0], pd.Timestamp("2026-01-05 00:15"))
+        self.assertTrue(data.story_ready.all())
+        with self.assertRaisesRegex(ValueError, "No labeled"):
+            make_dataset(sample(25), config, higher.head(2))
