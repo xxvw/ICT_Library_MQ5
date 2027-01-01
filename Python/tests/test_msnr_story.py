@@ -32,3 +32,14 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(story.parent.side, 1)
         self.assertEqual(story.rejected, pd.Timestamp("2026-01-05 00:15"))
         self.assertIsNone(story.confirmed)
+
+    def test_body_contact(self):
+        t = StoryTracker(MSNRConfig("M1", 0.01, "M5"))
+        for bar in [
+            candle(0, 108, 100, 99, 109),
+            candle(5, 100, 104, 99, 105),
+            candle(10, 100, 100, 99, 102),
+            candle(15, 102, 102, 99, 104),
+        ]:
+            t.higher_close(bar)
+        self.assertIsNone(t.current())
