@@ -34,6 +34,12 @@ def nearest(levels: list[Level], side: int, close: float) -> Level | None:
 
 def zone_features(level: Level | None, close: float, tick: float) -> dict[str, float]:
     return {
+        "is_a": int(bool(level and level.concept == "MSNR_A")),
+        "is_v": int(bool(level and level.concept == "MSNR_V")),
+        "is_gap": int(bool(level and level.concept == "MSNR_GAP")),
+        "fresh": int(bool(level and level.state == "FRESH")),
+        "flipped": int(bool(level and level.state.startswith(("RBS", "SBR")))),
+        "retested": int(bool(level and level.state.endswith("_RETEST"))),
         "distance_ticks": distance(level, close) / tick if level else 0,
         "width_ticks": (level.upper - level.lower) / tick if level else 0,
     }
