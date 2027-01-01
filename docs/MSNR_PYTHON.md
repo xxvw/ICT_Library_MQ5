@@ -84,3 +84,25 @@ python Python/16_msnr.py train --symbol EURUSD --csv data/EURUSD_M15.csv --timef
 - Labeled rows omit the unknown tail and, for Storyline, early closes without three completed higher bars. Each label uses the original primary sequence. Gaps in observed time can lengthen the horizon.
 - The latest 20% of eligible rows form the default holdout. Training removes rows whose target lands on or after its first close. Only the earlier remaining rows fit the scaler and logistic regression. Both classes must occur in training. The saved model keeps this fit.
 - The JSON report includes sample counts and boundaries, positive rates, accuracy at 0.5 and mean squared probability error (`brier`). Compare with `baseline_brier`, which assigns the training positive rate to every evaluation row. Lower error is better. Keep a separate unseen period for final testing if you tune settings on these results.
+
+## Train in a notebook
+
+Inside `Python/`, reuse `primary`, `higher` and `config` from the replay example.
+
+```python
+from common.msnr import FEATURE_COLUMNS, MSNRModel, make_dataset, split_dataset, train
+
+data = make_dataset(primary, config, higher, horizon=4, min_ticks=5)
+past, future = split_dataset(data, test_fraction=0.2)
+X_train, y_train = past[list(FEATURE_COLUMNS)], past["label_up"]
+X_test, y_test = future[list(FEATURE_COLUMNS)], future["label_up"]
+
+result = train(primary, config, higher, symbol="EURUSD", horizon=4, min_ticks=5)
+print(result.metrics)
+print(result.predictions.tail())
+result.model.save("eurusd.msnr.json")
+model = MSNRModel.load("eurusd.msnr.json")
+print(model.predict_proba(X_test).tail())
+```
+
+For a different estimator, fit on `X_train` and `y_train`. Select inputs by `FEATURE_COLUMNS` to keep both future fields out of the model. Fit imputation and scaling on the training rows alone.
