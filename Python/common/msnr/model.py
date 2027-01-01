@@ -13,6 +13,7 @@ import pandas as pd
 from .bars import MSNRConfig
 from .dataset import check_target
 from .features import FEATURE_COLUMNS
+from .snapshot import snapshot_features
 
 
 @dataclass(frozen=True)
@@ -89,3 +90,20 @@ class MSNRModel:
             return cls(**payload)
         except (KeyError, TypeError, OverflowError) as exc:
             raise ValueError("Invalid MSNR model fields") from exc
+
+    def predict_snapshot(self, snapshot: dict, *, close: float) -> float:
+        """Score a validated snapshot at its matching broker close."""
+        if (snapshot["symbol"], snapshot["timeframe"]) != (
+            self.symbol,
+            self.config.timeframe,
+        ):
+            raise ValueError("Snapshot symbol or timeframe differs from training")
+        config = snapshot["config"]
+        if (
+            config.get("msnr_higher_timeframe") != self.config.higher_timeframe
+            or config["max_zone_age"] != self.config.max_zone_age
+            or config["max_records_per_concept"] != self.config.max_records_per_concept
+        ):
+            raise ValueError("Snapshot MSNR settings differ from training")
+        row = snapshot_features(snapshot, close=close, tick_size=self.config.tick_size)
+        return float(self.predict_proba(row.to_frame().T).iloc[0])
