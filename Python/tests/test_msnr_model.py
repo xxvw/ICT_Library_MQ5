@@ -1,0 +1,40 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common.msnr import FEATURE_COLUMNS, MSNRConfig
+from common.msnr.model import MSNRModel
+
+
+def neutral_model():
+    n = len(FEATURE_COLUMNS)
+    return MSNRModel(
+        "TEST", MSNRConfig("M1", 0.01), 4, 1, (0.0,) * n, (1.0,) * n, (0.0,) * n, 0.0
+    )
+
+
+class ModelTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "models/test.msnr.json"
+        self.model = neutral_model()
+        self.model.save(self.path)
+
+    def test_round_trip(self):
+        model = MSNRModel.load(self.path)
+        self.assertEqual(model, self.model)
+        scores = model.predict_proba(
+            pd.DataFrame(0, index=[1, 3], columns=FEATURE_COLUMNS)
+        )
+        self.assertEqual(scores.tolist(), [0.5, 0.5])
+        self.assertEqual(scores.index.tolist(), [1, 3])
+        with self.assertRaises(FileExistsError):
+            model.save(self.path)
