@@ -6,7 +6,8 @@ Describe the concrete problem and resulting behavior. Keep this PR to one purpos
 
 - Tested commit SHA:
 - Base `main` SHA:
-- Local profile and checks run:
+- Local profile and checks run (`code` by default):
+- MetaEditor and MT5 runtime checks (separate, if run):
 - Known limitations or unavailable checks:
 
 ## Review
