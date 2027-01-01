@@ -51,4 +51,21 @@ bool SmcMSNRTouch(const SmcRecord &level,const MqlRates &bar)
    return bar.low <= level.upper && bar.high >= level.lower;
   }
 
+void SmcAdvanceMSNR(SmcRecord &level,const MqlRates &bar,const datetime when,const double tick)
+  {
+   if(SmcMSNRBreak(level,bar.close,tick))
+     {
+      level.direction = -level.direction;
+      level.state = level.direction > 0 ? "RBS" : "SBR";
+     }
+   else if(SmcMSNRTouch(level,bar))
+     {
+      if(level.state == "FRESH") level.state = "TESTED";
+      else if(level.state == "RBS" || level.state == "SBR") level.state += "_RETEST";
+      else return;
+     }
+   else return;
+   level.updatedAt = when;
+  }
+
 #endif
