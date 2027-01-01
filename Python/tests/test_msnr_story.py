@@ -1,0 +1,34 @@
+import sys
+import unittest
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common.msnr.bars import Bar, MSNRConfig
+from common.msnr.story import StoryTracker
+
+
+def candle(i, start, finish, low, high, minutes=5):
+    time = pd.Timestamp("2026-01-05") + pd.Timedelta(minutes=i)
+    return Bar(time, time + pd.Timedelta(minutes=minutes), start, high, low, finish)
+
+
+def bullish():
+    tracker = StoryTracker(MSNRConfig("M1", 0.01, "M5"))
+    for bar in [
+        candle(0, 108, 100, 99, 109),
+        candle(5, 100, 104, 99, 105),
+        candle(10, 104, 103, 100, 106),
+    ]:
+        tracker.higher_close(bar)
+    return tracker
+
+
+class StoryTests(unittest.TestCase):
+    def test_pending(self):
+        story = bullish().current()
+        self.assertEqual(story.parent.side, 1)
+        self.assertEqual(story.rejected, pd.Timestamp("2026-01-05 00:15"))
+        self.assertIsNone(story.confirmed)
