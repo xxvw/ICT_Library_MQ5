@@ -11,6 +11,7 @@ import pandas as pd
 
 from ..data_loader import DataLoader
 from .bars import MSNRConfig
+from .dataset import make_dataset
 from .replay import build_features
 
 
@@ -61,9 +62,24 @@ def write_csv(frame: pd.DataFrame, output: Path):
     frame.to_csv(output, mode="x", date_format="%Y-%m-%dT%H:%M:%S")
 
 
+def add_target(parser: argparse.ArgumentParser):
+    parser.add_argument(
+        "--horizon", type=int, default=4, help="Future primary bars (default 4)"
+    )
+    parser.add_argument(
+        "--min-ticks",
+        type=int,
+        default=1,
+        help="Minimum rise in trade ticks (default 1)",
+    )
+
+
 def export_table(args: argparse.Namespace) -> dict:
     inputs = read_bars(args, config_for(args))
-    frame = build_features(*inputs)
+    if args.command == "dataset":
+        frame = make_dataset(*inputs, horizon=args.horizon, min_ticks=args.min_ticks)
+    else:
+        frame = build_features(*inputs)
     write_csv(frame, args.output)
     return {"rows": len(frame), "output": str(args.output)}
 
@@ -77,6 +93,13 @@ def main(argv: list[str] | None = None) -> int:
     add_bars(features)
     features.add_argument("--output", type=Path, required=True)
     features.set_defaults(run=export_table)
+    dataset = commands.add_parser(
+        "dataset", help="Export MSNR features, target_at and label_up"
+    )
+    add_bars(dataset)
+    add_target(dataset)
+    dataset.add_argument("--output", type=Path, required=True)
+    dataset.set_defaults(run=export_table)
     args = parser.parse_args(argv)
     try:
         report = args.run(args)
