@@ -68,4 +68,17 @@ void SmcAdvanceMSNR(SmcRecord &level,const MqlRates &bar,const datetime when,con
    level.updatedAt = when;
   }
 
+void SmcMSNRLevelStatus(SmcSnapshot &snapshot,const ENUM_SMC_STATUS status,
+                        const datetime asOf,const string message = "")
+  {
+   for(int i = MSNR_A; i <= MSNR_GAP; i++)
+      SmcSetModuleStatus(snapshot,(ENUM_SMC_CONCEPT)i,status,asOf,false,message);
+  }
+
+void SmcClearMSNRLevels(SmcSnapshot &snapshot)
+  {
+   for(int i = MSNR_A; i <= MSNR_GAP; i++)
+      SmcClearPatternRecords(snapshot,(ENUM_SMC_CONCEPT)i);
+  }
+
 #endif
