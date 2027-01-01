@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from .bars import Bar
+from .bars import Bar, MSNRConfig
 
 SHAPES = ("MSNR_A", "MSNR_V", "MSNR_GAP")
 
@@ -58,3 +58,19 @@ def advance(level: Level, bar: Bar, tick: float) -> None:
     else:
         return
     level.updated = bar.end
+
+
+class LevelBook:
+    """Maintain the levels visible at the latest primary candle close."""
+
+    def __init__(self, config: MSNRConfig):
+        self.config = config
+        self.levels: list[Level] = []
+
+    def update(self, bar: Bar, index: int, formed: Level | None) -> None:
+        cutoff = index - self.config.max_zone_age
+        self.levels = [level for level in self.levels if level.index >= cutoff]
+        for level in self.levels:
+            advance(level, bar, self.config.tick_size)
+        if formed is not None:
+            self.levels.append(formed)
