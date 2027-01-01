@@ -42,5 +42,11 @@ void OnStart()
    MSNRBar(bar,5,106,107,105,108);
    SmcAdvanceMSNR(level,bar,bar.time+60,0.01);
    TestAssert(level.state == "RBS_RETEST","wick retests flipped support");
+   MSNRBar(bar,6,106,104,103,108);
+   SmcAdvanceMSNR(level,bar,bar.time+60,0.01);
+   TestAssert(level.state == "SBR" && level.id == initialID,"second flip restores resistance");
+   MSNRBar(bar,7,104,103,102,105);
+   SmcAdvanceMSNR(level,bar,bar.time+60,0.01);
+   TestAssert(level.state == "SBR_RETEST" && level.direction == -1,"SBR retest");
    TestFinish();
   }
