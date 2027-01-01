@@ -69,6 +69,31 @@ class PublicationTests(unittest.TestCase):
     def test_matching_complete_report_is_accepted(self):
         verify_report(self.report, HEAD, BASE, self.pull)
 
+    def test_code_profile_requires_separate_reader_evidence(self):
+        evidence = copy.deepcopy(self.report["checks"][-1]["evidence"])
+        evidence.pop("snapshots")
+        for check in evidence["checks"]:
+            check.pop("snapshots")
+        for name in ("metaeditor_sha256", "terminal_sha256"):
+            evidence["versions"].pop(name)
+        checks = [{"name": name, "command": command, "success": True, "returncode": 0}
+                  for name, command in check_all.profile_commands(check_all.ROOT, "code")]
+        checks[-1]["evidence"] = evidence
+        report = self.report | {
+            "checks": checks, "profile": "code",
+            "profile_fingerprint": check_all.profile_fingerprint(check_all.ROOT, "code"),
+        }
+        verify_report(report, HEAD, BASE, self.pull)
+        for invalid in (None, evidence | {"completed": False}, evidence | {"versions": {}},
+                        evidence | {"checks": evidence["checks"][:-1]}):
+            checks[-1]["evidence"] = invalid
+            with self.assertRaises(ValueError):
+                verify_report(report, HEAD, BASE, self.pull)
+
+    def test_full_result_cannot_be_relabeled_as_code(self):
+        with self.assertRaises(ValueError):
+            verify_report(self.report | {"profile": "code"}, HEAD, BASE, self.pull)
+
     def test_stale_or_mismatched_commit_is_rejected(self):
         cases = [({"commit_sha": "c" * 40}, HEAD, BASE, self.pull),
                  ({"base_sha": "c" * 40}, HEAD, BASE, self.pull),
