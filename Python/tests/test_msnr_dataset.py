@@ -79,3 +79,14 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual((len(train), len(test)), (11, 5))
         self.assertLess(train.target_at.max(), test.index.min())
         self.assertEqual(data.target_at.iloc[11], test.index.min())
+
+    def test_unsafe_splits(self):
+        data = make_dataset(sample(25), MSNRConfig("M1", 1), horizon=4)
+        for frame, frac in [
+            (data, 0),
+            (data, 1),
+            (data.iloc[::-1], 0.2),
+            (data.iloc[:5], 0.4),
+        ]:
+            with self.assertRaises(ValueError):
+                split_dataset(frame, frac)
