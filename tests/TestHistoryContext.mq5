@@ -70,6 +70,23 @@ void OnStart()
    if(ArraySize(context.closed)>0)
       TestAssert(context.closed[ArraySize(context.closed)-1].close==101,"forming change cannot enter closed context");
 
+   config.msnrHigherTimeframe=PERIOD_M5;
+   for(int attempt=0;attempt<20;attempt++)
+     {
+      if(SmcAcquireHistory(symbol,PERIOD_M1,config,context) && ArraySize(context.higher)>=3) break;
+      Sleep(50);
+     }
+   int higherCount=ArraySize(context.higher);
+   TestAssert(higherCount>=3 && !ArrayGetAsSeries(context.higher),"higher bars acquired chronologically");
+   if(higherCount>=3)
+     {
+      TestEqual(context.higher[higherCount-1].time,rates[4310].time,"exclude forming M5");
+      TestAssert(context.higher[higherCount-1].high<999,"forming price cannot leak into M5");
+     }
+   config.msnrHigherTimeframe=PERIOD_CURRENT;
+   TestAssert(HistoryWait(symbol,config,context) && ArraySize(context.higher)==0,
+              "disabling Storyline releases prior higher history");
+
    config.enablePO3=true;
    TestAssert(SmcAcquireHistory(symbol,PERIOD_M1,config,context),"PO3 primary horizon acquires");
    TestAssert(!context.minutesOK && ArraySize(context.minutes)==0,
