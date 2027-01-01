@@ -63,5 +63,22 @@ void OnStart()
    MSNRBar(bar,2,101,101,99,104);
    TestAssert(!SmcMSNRLevel(down,bar,"TEST",PERIOD_M1,level),"second body cannot be a doji");
    TestAssert(!SmcMSNRLevel(bar,up,"TEST",PERIOD_M1,level),"first body cannot be a doji");
+
+   MqlRates rates[];
+   ArrayResize(rates,4);
+   rates[0] = up;
+   rates[1] = down;
+   MSNRBar(rates[2],2,101,103,100,104);
+   MSNRBar(rates[3],3,103,104,102,105);
+   SmcSnapshot snapshot;
+   snapshot.Reset();
+   snapshot.symbol = "TEST";
+   snapshot.timeframe = PERIOD_M1;
+   snapshot.asOf = rates[3].time+60;
+   snapshot.config.enableMSNR = true;
+   snapshot.config.maxZoneAge = 2;
+   SmcDetectMSNRLevels(rates,snapshot,0.01);
+   TestAssert(snapshot.Latest(MSNR_A,level) && level.state == "TESTED","age boundary included");
+   TestAssert(snapshot.IsReady(MSNR_GAP) && ArraySize(snapshot.records) == 3,"one record per pair");
    TestFinish();
   }
