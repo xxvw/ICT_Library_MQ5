@@ -133,6 +133,8 @@ void OnStart()
    TestEqual(snapshot.status,SMC_STATUS_READY,"ready aggregate");
    TestEqual(snapshot.asOf,rates[ArraySize(rates)-1].time,"asOf excludes forming bar");
    TestEqual(ArraySize(snapshot.modules),SMC_CONCEPT_COUNT,"every concept status exposed");
+   TestEqual(ManagerConceptStatus(snapshot,MSNR_A),SMC_STATUS_DISABLED,"MSNR disabled by default");
+   TestEqual(ManagerConceptStatus(snapshot,MSNR_STORYLINE),SMC_STATUS_DISABLED,"Storyline disabled by default");
    TestEqual(ManagerConceptStatus(snapshot,ICT_DAILY_GAP),SMC_STATUS_DISABLED,"calendar disabled explicitly");
    TestAssert(ArraySize(snapshot.records)>0,"legacy adapter emits detections");
    int counts[SMC_CONCEPT_COUNT];
