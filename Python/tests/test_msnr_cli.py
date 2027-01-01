@@ -125,3 +125,19 @@ class CommandTests(unittest.TestCase):
         self.assertIn(
             "schema_version", self.invoke(*args, "--close", 100, success=False)
         )
+
+    def test_invalid_io(self):
+        saved = self.csv.read_bytes()
+        self.invoke("features", *self.bars, "--output", self.csv, success=False)
+        self.assertEqual(self.csv.read_bytes(), saved)
+        err = self.invoke(
+            "dataset",
+            *self.bars,
+            "--higher-timeframe",
+            "M5",
+            "--output",
+            self.root / "unwritten.csv",
+            success=False,
+        )
+        self.assertIn("--higher-csv", err)
+        self.assertFalse((self.root / "unwritten.csv").exists())
