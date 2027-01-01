@@ -35,6 +35,18 @@ MSNR 默认关闭。选择所需功能对应的行，再按集成方式选择一
 
 EURUSD 的 M15 数据默认写入 `Terminal/Common/Files/SMC_Export/EURUSD_M15.json`。在读取示例中使用 `--concept MSNR_STORYLINE` 筛选结果。`PENDING` 表示 H4 在该水平出现反弹或回落，`CONFIRMED` 表示之后的 M15 收盘价已突破目标水平。
 
+### 使用 Python 训练 MSNR 模型
+
+在仓库根目录运行以下命令即可试用，无需安装 MT5。示例会生成模拟的 M1 和 M5 K 线，使用 41 个特征训练逻辑回归模型，并保存 JSON 模型和测试集预测结果。每次运行请指定新的输出目录。
+
+```sh
+python -m pip install -r Python/requirements-msnr.txt
+python Python/16_msnr.py demo --output-dir data/msnr-demo
+python Python/16_msnr.py predict --model data/msnr-demo/demo.msnr.json --symbol DEMO --csv data/msnr-demo/M1.csv --higher-csv data/msnr-demo/M5.csv
+```
+
+默认情况下，`p_up` 表示四根 K 线后的收盘价比当前收盘价至少高一个最小价格变动单位的估计概率。使用 `features` 或 `dataset` 导出特征或带标签的 CSV，使用 `train` 从已收盘的 K 线训练模型。`predict` 支持输入 CSV，或输入 EA 快照及对应时刻的收盘价。详见 [Python API、目标设置和时序评估（英文）](docs/MSNR_PYTHON.md)。
+
 ### 使用默认设置的 MQL5 示例
 
 在 MQL5 中集成时，请初始化配置，并同时检查更新是否成功和快照状态：
