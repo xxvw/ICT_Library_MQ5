@@ -183,9 +183,14 @@ public:
          ",\"timeframe\":" + Quote(tf) + ",\"time_basis\":\"broker\",\"as_of\":" + Timestamp(snapshot.asOf) +
          ",\"status\":" + Quote(SmcStatusName(snapshot.status)) + ",\"message\":" + Quote(snapshot.message) + ",\"config\":" + ConfigJSON(snapshot.config) +
          ",\"modules\":[";
+      bool first = true;
       for(int i = 0; i < ArraySize(snapshot.modules); i++)
         {
-         if(i > 0) result += ",";
+         // Preserve the original wire format for consumers with a closed concept list.
+         if(!snapshot.config.IsMSNREnabled() && SmcIsMSNR(snapshot.modules[i].concept) &&
+            snapshot.modules[i].status == SMC_STATUS_DISABLED) continue;
+         if(!first) result += ",";
+         first = false;
          result += "{\"concept\":" + Quote(SmcConceptName(snapshot.modules[i].concept)) +
             ",\"status\":" + Quote(SmcStatusName(snapshot.modules[i].status)) +
             ",\"as_of\":" + Timestamp(snapshot.modules[i].asOf) +

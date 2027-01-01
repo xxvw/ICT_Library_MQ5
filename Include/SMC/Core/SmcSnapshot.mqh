@@ -5,7 +5,7 @@
 #include "SmcTypes.mqh"
 
 #define SMC_SNAPSHOT_SCHEMA_VERSION "1.0"
-#define SMC_CONCEPT_COUNT 25
+#define SMC_CONCEPT_COUNT 29
 
 enum ENUM_SMC_STATUS
   {
@@ -23,8 +23,14 @@ enum ENUM_SMC_CONCEPT
    ICT_BREAKER, ICT_DISPLACEMENT, ICT_MSS, ICT_IFVG, ICT_BPR,
    ICT_PREVIOUS_DAY_HIGH, ICT_PREVIOUS_DAY_LOW, ICT_PREVIOUS_WEEK_HIGH,
    ICT_PREVIOUS_WEEK_LOW, ICT_SESSION_HIGH, ICT_SESSION_LOW,
-   ICT_DAILY_GAP, ICT_WEEKLY_GAP, ICT_SMT, ICT_PO3
+   ICT_DAILY_GAP, ICT_WEEKLY_GAP, ICT_SMT, ICT_PO3,
+   MSNR_A, MSNR_V, MSNR_GAP, MSNR_STORYLINE
   };
+
+bool SmcIsMSNR(const ENUM_SMC_CONCEPT concept)
+  {
+   return concept >= MSNR_A && concept <= MSNR_STORYLINE;
+  }
 
 string SmcConceptName(const ENUM_SMC_CONCEPT concept)
   {
@@ -54,6 +60,10 @@ string SmcConceptName(const ENUM_SMC_CONCEPT concept)
       case ICT_DAILY_GAP: return "DAILY_GAP";
       case ICT_WEEKLY_GAP: return "WEEKLY_GAP";
       case ICT_SMT: return "SMT";
+      case MSNR_A: return "MSNR_A";
+      case MSNR_V: return "MSNR_V";
+      case MSNR_GAP: return "MSNR_GAP";
+      case MSNR_STORYLINE: return "MSNR_STORYLINE";
       case ICT_PO3: return "PO3";
      }
    return "UNKNOWN";
