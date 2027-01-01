@@ -66,3 +66,15 @@ class LevelTests(unittest.TestCase):
             self.assertEqual((level.concept, level.side), (kind, side))
             self.assertEqual((level.lower, level.upper), (101, 102))
             self.assertEqual(level.formed, pd.Timestamp("2026-01-05 00:02"))
+
+    def test_gap_and_doji(self):
+        for side in (1, -1):
+            first = bar(0, 100 - side, 100)
+            last = bar(1, 100, 100 + side)
+            gap = pair(first, last, 1)
+            self.assertEqual(
+                (gap.concept, gap.side, gap.lower, gap.upper),
+                ("MSNR_GAP", side, 100, 100),
+            )
+            self.assertIsNone(pair(first, bar(1, 100, 100), 1))
+            self.assertIsNone(pair(bar(0, 100, 100), last, 1))
