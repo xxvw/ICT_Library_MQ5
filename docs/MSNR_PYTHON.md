@@ -1,6 +1,20 @@
-# MSNR features in Python
+# MSNR features and training in Python
 
 [Detector rules](MSNR.md) · [Python setup](QUICKSTART.md#python-data-and-training)
+
+## Try it without MT5
+
+Run these commands from the repository root in a Python 3.11+ virtual environment. Choose a new output directory each time.
+
+```sh
+python -m pip install -r Python/requirements-msnr.txt
+python Python/16_msnr.py demo --output-dir data/msnr-demo
+python Python/16_msnr.py predict --model data/msnr-demo/demo.msnr.json --symbol DEMO --csv data/msnr-demo/M1.csv --higher-csv data/msnr-demo/M5.csv
+```
+
+The demo generates 600 synthetic M1 candles, aggregates them to M5, fits a model and writes `M1.csv`, `M5.csv`, `demo.msnr.json` and `holdout.csv`. The last file pairs each evaluation close with the outcome time, label and predicted probability. Synthetic results test the pipeline and carry no evidence of trading performance.
+
+## Prepare your data
 
 Use [SMC_DataExport](../Scripts/SMC_DataExport.mq5) with `InpExportOHLCV` to export closed bars for one symbol. Run it once for the primary timeframe and once for the higher timeframe if you need Storyline. Use the broker's trade tick size for this instrument. The examples assume EURUSD with a tick size of `0.00001`. Replace the paths with your files.
 
