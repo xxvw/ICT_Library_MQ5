@@ -63,3 +63,34 @@ class CommandTests(unittest.TestCase):
         prices = primary.close.to_numpy()
         expected = prices[17:] - prices[14:-3] + 1e-10 >= 0.02
         self.assertEqual(data.label_up.tolist(), expected.astype(int).tolist())
+
+    def test_train_predict(self):
+        predictions = self.root / "predictions.csv"
+        report = self.invoke(
+            "train",
+            *self.mtf,
+            "--symbol",
+            "TEST",
+            "--model",
+            self.model,
+            "--predictions",
+            predictions,
+        )
+        self.assertEqual(report["purged_rows"], 4)
+        self.assertEqual(MSNRModel.load(self.model).symbol, "TEST")
+        frame = pd.read_csv(predictions)
+        raw, _ = demo_bars()
+        raw.iloc[:-4].to_csv(self.csv, index=False)
+        scored = self.invoke(
+            "predict",
+            "--model",
+            self.model,
+            "--symbol",
+            "TEST",
+            "--csv",
+            self.csv,
+            "--higher-csv",
+            self.higher,
+        )
+        self.assertEqual(scored["as_of"], frame.as_of.iloc[-1])
+        self.assertAlmostEqual(scored["p_up"], frame.p_up.iloc[-1])
