@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from math import isfinite
 from pathlib import Path
 
@@ -82,6 +82,8 @@ class MSNRModel:
         if payload.pop("columns", None) != list(FEATURE_COLUMNS):
             raise ValueError("Incompatible MSNR model columns")
         try:
+            if set(payload["config"]) != {field.name for field in fields(MSNRConfig)}:
+                raise ValueError("Incomplete or unknown MSNR configuration")
             payload["config"] = MSNRConfig(**payload["config"])
             for key in ("mean", "scale", "weights"):
                 if not isinstance(payload[key], list):

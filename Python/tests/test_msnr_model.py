@@ -49,6 +49,7 @@ class ModelTests(unittest.TestCase):
             ("intercept", np.nan),
             ("mean", None),
             ("config", {}),
+            ("config", {"timeframe": "M1", "tick_size": 0.01}),
         ):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 self.path.write_text(json.dumps(raw | {key: value}))
