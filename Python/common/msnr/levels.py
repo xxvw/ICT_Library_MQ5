@@ -42,3 +42,19 @@ def broken(level: Level, close: float, tick: float) -> bool:
 
 def touches(level: Level, bar: Bar) -> bool:
     return bar.low <= level.upper and bar.high >= level.lower
+
+
+def advance(level: Level, bar: Bar, tick: float) -> None:
+    if broken(level, bar.close, tick):
+        level.side *= -1
+        level.state = "RBS" if level.side > 0 else "SBR"
+    elif touches(level, bar):
+        if level.state == "FRESH":
+            level.state = "TESTED"
+        elif level.state in ("RBS", "SBR"):
+            level.state += "_RETEST"
+        else:
+            return
+    else:
+        return
+    level.updated = bar.end
