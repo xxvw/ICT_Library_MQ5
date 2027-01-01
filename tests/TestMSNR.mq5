@@ -39,5 +39,8 @@ void OnStart()
    SmcAdvanceMSNR(level,bar,bar.time+60,0.01);
    TestAssert(level.state == "RBS" && level.direction == 1,"one tick flips to support");
    TestAssert(level.id == initialID && level.updatedAt == bar.time+60,"flip preserves identity");
+   MSNRBar(bar,5,106,107,105,108);
+   SmcAdvanceMSNR(level,bar,bar.time+60,0.01);
+   TestAssert(level.state == "RBS_RETEST","wick retests flipped support");
    TestFinish();
   }
