@@ -87,5 +87,24 @@ void OnStart()
    ArrayResize(rates,1);
    SmcDetectMSNRLevels(rates,snapshot,0.01);
    TestAssert(!snapshot.IsReady(MSNR_V) && ArraySize(snapshot.records) == 0,"short history clears levels");
+
+   MqlRates higher[];
+   ArrayResize(higher,3);
+   MSNRBar(higher[0],0,108,100,99,109);
+   MSNRBar(higher[1],5,100,104,99,105);
+   MSNRBar(higher[2],10,104,103,100,106);
+   ArrayResize(rates,3);
+   MSNRBar(rates[0],13,102,105,102,105);
+   MSNRBar(rates[1],14,105,103,102,105);
+   MSNRBar(rates[2],15,103,106,102,107);
+   snapshot.config.msnrHigherTimeframe = PERIOD_M5;
+   snapshot.config.maxZoneAge = 20;
+   snapshot.asOf = rates[2].time+60;
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   SmcRecord story;
+   TestAssert(snapshot.IsReady(MSNR_STORYLINE) && snapshot.Latest(MSNR_STORYLINE,story),
+              "higher support rejection creates a story");
+   TestAssert(story.state == "CONFIRMED" && story.direction == 1,"later A break confirms bullish story");
+   TestAssert(story.referencePrice == 105 && story.comparisonPrice == 106,"break prices retained");
    TestFinish();
   }
