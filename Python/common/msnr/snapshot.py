@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 
 from .levels import Level, SHAPES
+from .story import Story
 
 STORY = "MSNR_STORYLINE"
 
@@ -62,3 +63,17 @@ def zone(record: dict, at: pd.Timestamp) -> Level:
         0,
         record["state"],
     )
+
+
+def read_story(record: dict, at: pd.Timestamp) -> Story:
+    parent = zone(record, at)
+    story = Story(parent, parent.formed)
+    if record["state"] == "CONFIRMED":
+        if parent.updated <= parent.formed:
+            raise ValueError("Confirmation must follow the higher rejection")
+        story.confirmed = parent.updated
+        story.target = record["reference_price"]
+        story.breakout = record["comparison_price"]
+    elif record["state"] != "PENDING":
+        raise ValueError("Unknown Storyline state")
+    return story
