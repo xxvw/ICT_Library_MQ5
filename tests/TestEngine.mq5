@@ -263,6 +263,10 @@ void EngineTestFinalization()
    if(displaced >= 0) TestAssert(snapshot.modules[displaced].truncated, "capped module is marked truncated");
    if(shifted >= 0) TestAssert(!snapshot.modules[shifted].truncated, "uncapped module remains complete");
 
+   SmcFinalizeSnapshot(snapshot, rates);
+   TestEqual(ArraySize(snapshot.records), 3, "repeated finalization preserves retained records");
+   if(displaced >= 0) TestAssert(snapshot.modules[displaced].truncated, "truncation survives a second pass");
+
    snapshot.Reset();
    snapshot.config = config;
    snapshot.config.maxRecordsPerConcept = 20;
