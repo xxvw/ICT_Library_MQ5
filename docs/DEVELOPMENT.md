@@ -15,9 +15,9 @@ python -m pip install -r requirements-dev.txt
 python tools/setup_hooks.py
 ```
 
-Complete validation requires MetaEditor and an MT5 terminal, plus the toolchains specified in the [Python](../examples/python/README.md), [TypeScript](../examples/typescript/README.md), [C#](../examples/csharp/README.md), [Go](../examples/go/README.md), [Java](../examples/java/README.md), and [Rust](../examples/rust/README.md) sample guides. Install those dependencies locally before running the complete gate. A missing compiler, runtime, package, or interrupted check is a failure, never a skipped success.
+The default code checks use the toolchains specified in the [Python](../examples/python/README.md), [TypeScript](../examples/typescript/README.md), [C#](../examples/csharp/README.md), [Go](../examples/go/README.md), [Java](../examples/java/README.md), and [Rust](../examples/rust/README.md) sample guides. Install those dependencies locally before running PR validation. A missing compiler, runtime, package, or interrupted check is a failure, never a skipped success.
 
-The MQL5 tooling supports native Windows and MT5 under Wine, including the macOS MT5 application. It attempts discovery; configure explicit paths for a custom installation:
+The optional `full` profile requires MetaEditor and MT5 on a dedicated test machine or isolated desktop. The tools discover native Windows installations and MT5 under Wine, including the macOS application. Use these variables for a custom installation.
 
 | Environment variable | Value |
 | --- | --- |
@@ -38,7 +38,9 @@ Fetch the latest `main`, update the feature branch as necessary, review the diff
 python tools/check_all.py
 ```
 
-The complete gate includes Python checks, MQL5 static checks, actual MetaEditor compilation, detector runtime tests, cross-language sample checks, and documentation-link checks. `check_all.py` validates a commit snapshot and records which checks ran. A fast/development profile cannot publish a merge-success status. Static analysis does not replace compilation or runtime execution.
+The default `code` profile checks Python, static MQL5 source, validation tooling and documentation links. It builds and tests the six readers against the shared JSON fixture. It never launches MetaEditor or MT5. The pre-push hook uses `fast`, which omits the readers and cannot publish a status.
+
+For a separate runtime run, check out the same commit and fetch the same base on a dedicated test machine. Install MT5, MetaEditor, the standard MQL5 includes and all reader toolchains. Run `python tools/check_all.py --profile full` there. MetaEditor compiles the entry points and MT5 opens a temporary terminal per fixture. These windows can take focus. The full profile checks the readers against newly generated snapshots as well as the shared fixture. Publish from the checkout that ran the chosen profile.
 
 Push the tested commit before starting the next unit, open its PR, and publish its local result:
 
@@ -58,19 +60,16 @@ See [MQL5 core architecture](MQL5_CORE.md) for manager ownership, history contex
 
 ## Focused diagnostics
 
-Use focused commands while developing to shorten feedback. Run the full gate again for the final commit before requesting merge:
+These focused checks run without a terminal.
 
 ```sh
 python tools/check_python.py
 python tools/check_mql5_static.py
-python tools/check_mql5_compile.py
-python tools/run_mql5_tests.py
+python tools/check_examples.py
 ```
 
-The compiler and runtime tools accept `--help` for source selection and timeouts. A focused run validates only the selected sources and cannot replace the complete gate.
+Run the complete `code` or `full` profile before publication. The status identifies the profile that passed. A code report makes no claim about MT5 execution.
 
 Add deterministic detector tests for threshold boundaries, confirmation timing, unavailable history, repeated updates, lifecycle progression, calendar transitions, SMT timestamp gaps, and Power of Three transitions when those behaviors change. External readers should preserve the common fixture output and reject invalid/unsupported snapshots. Treat fixture timestamps as broker time.
-
-During the staged introduction of this workflow, a bootstrap profile validates only its explicitly listed checks. Do not claim that an earlier bootstrap report ran later compiler, runtime, language, or documentation checks. The finished repository's merge profile is the complete profile.
 
 Do not commit generated models, compiled binaries, terminal account data, credentials, or validation logs. Keep English documentation authoritative and preserve the translated README links when public behavior changes.
