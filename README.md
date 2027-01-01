@@ -24,7 +24,18 @@ Detection uses closed candles and broker time. Numerical rules are explicit, con
 3. Compile the export EA in MetaEditor, attach it to a chart, and inspect its Experts log. It exports a new snapshot when a candle closes without placing trades.
 4. Read the JSON file in MT5's shared `Terminal/Common/Files/` directory with one of the examples below.
 
-To export [MSNR 2.0](docs/MSNR.md), set `InpEnableMSNR` to true for levels alone. On an M15 chart, setting `InpMSNRHigher` to `PERIOD_H4` enables both levels and Storyline. Both features default to off.
+### MSNR 2.0
+
+| Output on M15 | `SMC_Snapshot_Export` | `SmcConfig` |
+| --- | --- | --- |
+| A, V and GAP levels only | `InpEnableMSNR = true` | `config.enableMSNR = true;` |
+| Levels and H4 Storyline | `InpMSNRHigher = PERIOD_H4` | `config.msnrHigherTimeframe = PERIOD_H4;` |
+
+MSNR is off by default. Choose one row and use the column for your integration. In a custom EA, apply the setting after `config.SetDefaults()` and before `smc.Init()`. The higher timeframe must exceed the primary timeframe. [See the rules and EA example](docs/MSNR.md).
+
+For EURUSD on M15, the default output is `Terminal/Common/Files/SMC_Export/EURUSD_M15.json`. Filter the reader with `--concept MSNR_STORYLINE`. A `PENDING` record marks the H4 rejection. Only `CONFIRMED` means a later M15 close broke the target level.
+
+### MQL5 example with default settings
 
 For MQL5 integration, initialize a configuration and check both update success and snapshot status:
 
