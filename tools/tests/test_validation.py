@@ -149,6 +149,16 @@ class PublicationTests(unittest.TestCase):
 
 
 class CommandTests(unittest.TestCase):
+    def test_desktop_tools_are_opt_in(self):
+        self.assertEqual(check_all.DEFAULT_PROFILE, "code")
+        for profile in ("fast", "code"):
+            names = [name for name, _ in check_all.profile_commands(check_all.ROOT, profile)]
+            self.assertTrue({"python", "docs", "mql5-static", "validation-tests"} <= set(names))
+            self.assertFalse({"mql5-compile", "mt5-examples"}.intersection(names))
+        full = dict(check_all.profile_commands(check_all.ROOT, "full"))
+        self.assertIn("mql5-compile", full)
+        self.assertIn("mt5-examples", full)
+
     def test_missing_tool_is_a_failure(self):
         with tempfile.TemporaryDirectory() as directory:
             result = check_all.run_check(Path(directory), "missing", [str(Path(directory) / "absent")])
