@@ -88,4 +88,28 @@ bool SmcMSNRConfirmation(const MqlRates &rates[],const SmcSnapshot &snapshot,
    return false;
   }
 
+bool SmcBuildMSNRStory(const MqlRates &rates[],const MqlRates &higher[],const int count,
+                       const SmcSnapshot &snapshot,const double tick,SmcRecord &story)
+  {
+   SmcRecord parent;
+   int rejection;
+   if(!SmcMSNRRejection(higher,count,snapshot,tick,parent,rejection) ||
+      SmcMSNRInvalidated(higher,count,rejection,parent,tick)) return false;
+   story.Init();
+   story.concept = MSNR_STORYLINE;
+   story.direction = parent.direction;
+   story.sourceTime = higher[rejection].time;
+   story.confirmedAt = SmcBarClosedAt(story.sourceTime,snapshot.config.msnrHigherTimeframe);
+   if(story.confirmedAt < rates[0].time) return false;
+   story.updatedAt = story.confirmedAt;
+   story.lower = parent.lower;
+   story.upper = parent.upper;
+   story.relatedId = parent.id;
+   story.id = SmcRecordId(story.concept,snapshot.symbol,snapshot.timeframe,story.sourceTime,
+                          story.direction,parent.id);
+   story.state = "PENDING";
+   SmcMSNRConfirmation(rates,snapshot,tick,story);
+   return true;
+  }
+
 #endif
