@@ -1,0 +1,3 @@
+# MSNR features, chronological evaluation and logistic regression
+-r requirements-data.txt
+scikit-learn>=1.3,<2
