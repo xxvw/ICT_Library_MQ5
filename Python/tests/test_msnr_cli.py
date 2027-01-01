@@ -141,3 +141,13 @@ class CommandTests(unittest.TestCase):
         )
         self.assertIn("--higher-csv", err)
         self.assertFalse((self.root / "unwritten.csv").exists())
+
+    def test_demo(self):
+        dest = self.root / "offline"
+        report = self.invoke("demo", "--output-dir", dest)
+        self.assertTrue(report["synthetic"])
+        self.assertEqual(
+            {p.name for p in dest.iterdir()},
+            {"M1.csv", "M5.csv", "demo.msnr.json", "holdout.csv"},
+        )
+        self.invoke("demo", "--output-dir", dest, success=False)
