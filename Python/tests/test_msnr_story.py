@@ -80,3 +80,14 @@ class StoryTests(unittest.TestCase):
         t.primary_close(candle(14, 103, 106, 102, 107, 1), 2, None)
         t.primary_close(candle(15, 106, 107, 105, 108, 1), 3, None)
         self.assertIsNone(t.current().confirmed)
+
+    def test_newer_target(self):
+        t = bullish()
+        for i, top in [(1, 104), (3, 105)]:
+            a = candle(10 + i, 102, top, 101, top, 1)
+            b = candle(11 + i, top, 103, 102, top, 1)
+            t.primary_close(b, i, pair(a, b, i))
+        t.primary_close(candle(15, 103, 104.5, 102, 107, 1), 4, None)
+        self.assertIsNone(t.current().confirmed)
+        t.primary_close(candle(16, 104.5, 105.01, 102, 107, 1), 5, None)
+        self.assertEqual(t.current().target, 105)
