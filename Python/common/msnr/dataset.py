@@ -5,7 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .bars import check_tick
+from .bars import MSNRConfig, check_tick, normalize
+from .replay import build_features
 
 
 def check_target(horizon: int, min_ticks: int) -> None:
@@ -31,3 +32,26 @@ def forward_labels(
         {"target_at": closes.index[horizon:], "label_up": up.astype(int)},
         index=closes.index[:-horizon],
     )
+
+
+def make_dataset(
+    bars: pd.DataFrame,
+    config: MSNRConfig,
+    higher: pd.DataFrame | None = None,
+    *,
+    horizon: int = 4,
+    min_ticks: int = 1,
+) -> pd.DataFrame:
+    """Align features and labels at each eligible primary close."""
+    check_target(horizon, min_ticks)
+    primary = normalize(bars, config.timeframe)
+    labels = forward_labels(
+        primary.set_index("as_of")["close"], config.tick_size, horizon, min_ticks
+    )
+    features = build_features(primary, config, higher)
+    data = features.join(labels, how="inner", validate="one_to_one")
+    if data.empty:
+        raise ValueError(
+            "No labeled rows. Supply more closed bars or shorten the horizon."
+        )
+    return data
