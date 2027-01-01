@@ -357,7 +357,8 @@ bool CSmcManager::GetSnapshot(SmcSnapshot &snapshot) const
 
 bool CSmcManager::EvaluateICT(const SmcHistoryContext &context)
   {
-   SmcEvaluateICT(context.closed,context.daily,context.weekly,context.minutes,context.companion,
+   SmcEvaluateWithHigher(context.closed,context.daily,context.weekly,context.minutes,context.companion,
+                   context.higher,
                    m_config,m_symbol,m_timeframe,context.tick,context.pip,context.companionTick,m_snapshot,
                    context.minutesOK ? context.minuteStart : 0,context.minutesOK ? context.asOf : 0);
    if(m_snapshot.status == SMC_STATUS_ERROR || m_snapshot.asOf == 0)
