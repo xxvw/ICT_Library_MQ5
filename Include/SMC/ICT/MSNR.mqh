@@ -39,4 +39,16 @@ bool SmcMSNRLevel(const MqlRates &first,const MqlRates &second,const string symb
    return true;
   }
 
+// A strict break requires a close at least one tick past the far edge.
+bool SmcMSNRBreak(const SmcRecord &level,const double close,const double tick)
+  {
+   double distance = level.direction > 0 ? level.lower-close : close-level.upper;
+   return distance + tick*1e-8 >= tick;
+  }
+
+bool SmcMSNRTouch(const SmcRecord &level,const MqlRates &bar)
+  {
+   return bar.low <= level.upper && bar.high >= level.lower;
+  }
+
 #endif
