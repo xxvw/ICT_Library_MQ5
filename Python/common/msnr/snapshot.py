@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .levels import SHAPES
+from .levels import Level, SHAPES
 
 STORY = "MSNR_STORYLINE"
 
@@ -35,3 +35,30 @@ def cutoff(snapshot: dict) -> tuple[pd.Timestamp, bool]:
     if not ready.issuperset(SHAPES):
         raise ValueError("Enable MSNR and wait for all three level modules")
     return at, STORY in ready
+
+
+def zone(record: dict, at: pd.Timestamp) -> Level:
+    side = {"bullish": 1, "bearish": -1}.get(record["direction"])
+    formed = pd.Timestamp(record["confirmed_at"])
+    updated = pd.Timestamp(record["updated_at"])
+    if side is None or not formed <= updated <= at:
+        raise ValueError("Invalid MSNR direction or transition time")
+    if record["concept"] != STORY and record["state"] not in (
+        "FRESH",
+        "TESTED",
+        "RBS",
+        "SBR",
+        "RBS_RETEST",
+        "SBR_RETEST",
+    ):
+        raise ValueError("Unknown MSNR level state")
+    return Level(
+        record["concept"],
+        side,
+        record["lower"],
+        record["upper"],
+        formed,
+        updated,
+        0,
+        record["state"],
+    )
