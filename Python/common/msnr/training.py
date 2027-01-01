@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from .bars import MSNRConfig
@@ -32,3 +33,17 @@ def _fit(
         tuple(classifier.coef_[0].tolist()),
         float(classifier.intercept_[0]),
     )
+
+
+def _metrics(rows: pd.DataFrame, holdout: pd.DataFrame, predictions: pd.Series) -> dict:
+    actual = holdout["label_up"]
+    baseline = float(rows["label_up"].mean())
+    return {
+        "train_rows": len(rows),
+        "test_rows": len(holdout),
+        "train_positive_rate": baseline,
+        "test_positive_rate": float(actual.mean()),
+        "accuracy": float(((predictions >= 0.5) == actual).mean()),
+        "brier": float(np.mean((predictions - actual) ** 2)),
+        "baseline_brier": float(np.mean((baseline - actual) ** 2)),
+    }
