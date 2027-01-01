@@ -140,5 +140,9 @@ void OnStart()
    SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
    TestAssert(snapshot.IsReady(MSNR_STORYLINE) && !snapshot.Latest(MSNR_STORYLINE,story),
               "closed higher break removes the current story");
+   MSNRBar(higher[2],10,104,100,99,106);
+   snapshot.asOf = rates[3].time+60;
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   TestAssert(!snapshot.Latest(MSNR_STORYLINE,story),"a body on support consumes freshness without rejection");
    TestFinish();
   }
