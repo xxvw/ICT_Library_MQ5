@@ -73,4 +73,12 @@ class LevelBook:
         for level in self.levels:
             advance(level, bar, self.config.tick_size)
         if formed is not None:
+            # Earlier formations expire first, so a capped level cannot reappear.
+            remaining = self.config.max_records_per_concept
+            for i in range(len(self.levels) - 1, -1, -1):
+                if self.levels[i].concept == formed.concept:
+                    remaining -= 1
+                    if not remaining:
+                        del self.levels[i]
+                        break
             self.levels.append(formed)
