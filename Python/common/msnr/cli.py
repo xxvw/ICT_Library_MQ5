@@ -94,7 +94,13 @@ def fit_model(args: argparse.Namespace) -> dict:
         min_ticks=args.min_ticks,
         test_fraction=args.test_fraction,
     )
+    if args.predictions is not None and (
+        args.predictions.resolve() == args.model.resolve() or args.predictions.exists()
+    ):
+        raise ValueError("Choose a new --predictions path distinct from --model")
     result.model.save(args.model)
+    if args.predictions is not None:
+        write_csv(result.predictions, args.predictions)
     return {
         "model": str(args.model),
         "symbol": args.symbol,
@@ -132,6 +138,11 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         required=True,
         help="New model path, e.g. data/eurusd.msnr.json",
+    )
+    fit.add_argument(
+        "--predictions",
+        type=Path,
+        help="New CSV for held-out probabilities and actual labels",
     )
     fit.set_defaults(run=fit_model)
     args = parser.parse_args(argv)
