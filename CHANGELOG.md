@@ -6,6 +6,7 @@ Changes are recorded here before they are released. Entries describe completed w
 
 ### Added
 
+- [Python MSNR training](docs/MSNR_PYTHON.md) with 41 replay and snapshot features, labeled CSVs, a chronological holdout, portable JSON probabilities and an offline demo.
 - [MSNR 2.0](docs/MSNR.md) levels and two-timeframe Storyline in typed snapshots, the data-only export EA and all six JSON readers. Existing exports keep their original format until MSNR is enabled.
 - Direct record lookup through `CSmcManager.GetLatest`, plus `SmcSnapshot.ModuleIndex`, `IsReady` and `Latest`. Detectors now share closed-candle validation, strict swings and record cleanup. Snapshot limits are applied in place.
 - Typed MQL5 configuration and snapshot APIs with stable record IDs, source and confirmation times, lifecycle state, related records, and per-concept readiness diagnostics.
