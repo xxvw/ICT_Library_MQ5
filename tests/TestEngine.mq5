@@ -180,6 +180,13 @@ void EngineTestOptionalInputs()
    config.msnrHigherTimeframe = PERIOD_H1;
    SmcUnavailableSnapshot(snapshot,config,"TEST",PERIOD_M1,SMC_STATUS_NOT_READY,"history");
    EngineModuleIs(snapshot, MSNR_STORYLINE, SMC_STATUS_NOT_READY, "requested Storyline needs primary history");
+   config.enableMSNR = true;
+   TestAssert(!SmcEvaluateICT(rates,empty,empty,empty,empty,config,"TEST",PERIOD_M1,0.01,0.1,0.01,snapshot),
+              "original replay has no supplied higher candles");
+   TestEqual(snapshot.status,SMC_STATUS_PARTIAL,"missing higher history is partial");
+   EngineModuleIs(snapshot,MSNR_STORYLINE,SMC_STATUS_NOT_READY,"no implicit higher data");
+   TestAssert(snapshot.IsReady(MSNR_GAP),"primary levels survive higher history shortage");
+   config.enableMSNR = false;
    config.msnrHigherTimeframe = PERIOD_CURRENT;
    config.smtSymbol = "COMPARE";
    TestAssert(!SmcEvaluateICT(rates, empty, empty, empty, empty, config,
