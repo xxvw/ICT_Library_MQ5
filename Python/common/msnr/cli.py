@@ -113,11 +113,20 @@ def fit_model(args: argparse.Namespace) -> dict:
 
 def predict(args: argparse.Namespace) -> dict:
     model = MSNRModel.load(args.model)
-    if args.symbol != model.symbol:
-        raise ValueError("CSV symbol differs from the fitted model")
-    features = build_features(*read_bars(args, model.config)).tail(1)
-    at = features.index[0].isoformat()
-    score = float(model.predict_proba(features).iloc[0])
+    if args.snapshot is not None:
+        if args.close is None or args.higher_csv is not None or args.symbol is not None:
+            raise ValueError("Use --snapshot with --close and omit CSV options")
+        from examples.python.read_snapshot import load_snapshot
+
+        snapshot = load_snapshot(args.snapshot)
+        at = snapshot["as_of"]
+        score = model.predict_snapshot(snapshot, close=args.close)
+    else:
+        if args.close is not None or args.symbol != model.symbol:
+            raise ValueError("Use --csv with the matching --symbol and omit --close")
+        features = build_features(*read_bars(args, model.config)).tail(1)
+        at = features.index[0].isoformat()
+        score = float(model.predict_proba(features).iloc[0])
     return {
         "symbol": model.symbol,
         "timeframe": model.config.timeframe,
@@ -167,8 +176,13 @@ def main(argv: list[str] | None = None) -> int:
         "predict", help="Score the last completed candle with a saved model"
     )
     score.add_argument("--model", required=True, type=Path)
-    score.add_argument("--csv", required=True, type=Path)
-    score.add_argument("--symbol", required=True)
+    source = score.add_mutually_exclusive_group(required=True)
+    source.add_argument("--csv", type=Path)
+    source.add_argument(
+        "--snapshot", type=Path, help="Validated v1 JSON from the MSNR export EA"
+    )
+    score.add_argument("--close", type=float, help="Primary close at snapshot as_of")
+    score.add_argument("--symbol", help="Symbol of the CSV inputs")
     score.add_argument("--higher-csv", type=Path)
     score.set_defaults(run=predict)
     args = parser.parse_args(argv)
