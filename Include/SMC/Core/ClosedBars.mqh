@@ -2,10 +2,12 @@
 #ifndef __SMC_CLOSED_BARS_MQH__
 #define __SMC_CLOSED_BARS_MQH__
 
-bool SmcValidBars(const MqlRates &rates[])
+bool SmcValidBars(const MqlRates &rates[],const int limit = -1)
   {
    if(ArrayGetAsSeries(rates)) return false;
-   for(int i = 0; i < ArraySize(rates); i++)
+   int count = limit < 0 ? ArraySize(rates) : limit;
+   if(count > ArraySize(rates)) return false;
+   for(int i = 0; i < count; i++)
      {
       if(rates[i].time <= 0 || (i > 0 && rates[i].time <= rates[i-1].time) ||
          !MathIsValidNumber(rates[i].open) || !MathIsValidNumber(rates[i].high) ||
