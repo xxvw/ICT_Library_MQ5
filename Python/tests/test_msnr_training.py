@@ -51,3 +51,18 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(after.model, before.model)
         self.assertEqual(after.metrics["purged_rows"], 4)
         self.assertLess(after.metrics["last_train_target"], after.metrics["test_start"])
+
+    def test_metrics(self):
+        result = train(
+            history(), MSNRConfig("M1", 1), symbol="TEST", horizon=2, min_ticks=3
+        )
+        p = result.predictions
+        report = result.metrics
+        self.assertEqual(report["test_rows"], len(p))
+        self.assertAlmostEqual(report["brier"], ((p.p_up - p.label_up) ** 2).mean())
+        self.assertAlmostEqual(
+            report["baseline_brier"],
+            ((report["train_positive_rate"] - p.label_up) ** 2).mean(),
+        )
+        self.assertEqual(result.model.horizon, 2)
+        self.assertEqual(result.model.min_ticks, 3)
