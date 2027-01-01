@@ -60,3 +60,15 @@ class SnapshotTests(unittest.TestCase):
             data["modules"][0].update(change)
             with self.assertRaises(ValueError):
                 snapshot_features(data, close=102, tick_size=0.01)
+
+    def test_future_record(self):
+        data = snapshot()
+        data["records"][0]["updated_at"] = "2026-01-05T00:03:00"
+        with self.assertRaises(ValueError):
+            snapshot_features(data, close=102, tick_size=0.01)
+
+    def test_without_story_readiness(self):
+        data = snapshot()
+        data["records"][0].update(concept="MSNR_STORYLINE", state="PENDING")
+        with self.assertRaisesRegex(ValueError, "Storyline"):
+            snapshot_features(data, close=102, tick_size=0.01)
