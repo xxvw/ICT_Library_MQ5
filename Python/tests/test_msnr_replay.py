@@ -91,3 +91,10 @@ class ReplayTests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 build_features(*args)
+
+    def test_before_history(self):
+        _, config, higher = fixture()
+        late = frame([(16, 101, 102, 99, 103), (17, 102, 101, 100, 105)])
+        last = build_features(late, config, higher).iloc[-1]
+        self.assertEqual(last.story_ready, 1)
+        self.assertEqual(last.story_direction, 0)
