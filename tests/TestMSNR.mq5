@@ -27,5 +27,10 @@ void OnStart()
               "two closed candles required");
    TestAssert(level.updatedAt == level.confirmedAt && level.state == "FRESH",
               "formation does not count as a retest");
+
+   string initialID = level.id;
+   MSNRBar(bar,2,103,105,102,105);
+   SmcAdvanceMSNR(level,bar,bar.time+60,0.01);
+   TestAssert(level.state == "TESTED" && level.direction == -1,"exact close is contact only");
    TestFinish();
   }
