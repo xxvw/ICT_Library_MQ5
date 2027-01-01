@@ -15,6 +15,13 @@ def build_features(
     bars: pd.DataFrame, config: MSNRConfig, higher: pd.DataFrame | None = None
 ) -> pd.DataFrame:
     """Return features indexed by broker close time, starting at bar two."""
+    return replay_normalized(normalize(bars, config.timeframe), config, higher)
+
+
+def replay_normalized(
+    primary: pd.DataFrame, config: MSNRConfig, higher: pd.DataFrame | None
+) -> pd.DataFrame:
+    """Replay a checked primary frame with its broker cutoffs already attached."""
     if (higher is None) != (config.higher_timeframe is None):
         raise ValueError("Supply both higher candles and higher_timeframe or neither")
     history = (
@@ -24,7 +31,6 @@ def build_features(
     )
     pending = next(history, None)
     tracker = StoryTracker(config)
-    primary = normalize(bars, config.timeframe)
     if len(primary) < 2:
         raise ValueError("MSNR requires at least two closed primary candles")
     book = LevelBook(config)
