@@ -60,5 +60,8 @@ void OnStart()
    MSNRBar(bar,2,101,99,98,102);
    TestAssert(SmcMSNRLevel(down,bar,"TEST",PERIOD_M1,level) &&
               level.concept == MSNR_GAP && level.direction == -1,"bearish GAP without a price jump");
+   MSNRBar(bar,2,101,101,99,104);
+   TestAssert(!SmcMSNRLevel(down,bar,"TEST",PERIOD_M1,level),"second body cannot be a doji");
+   TestAssert(!SmcMSNRLevel(bar,up,"TEST",PERIOD_M1,level),"first body cannot be a doji");
    TestFinish();
   }
