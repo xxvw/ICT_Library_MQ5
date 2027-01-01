@@ -185,11 +185,15 @@ void OnStart()
               "manager supplies higher history to replay");
    SmcRecord gap;
    TestAssert(snapshot.Latest(MSNR_GAP,gap),"primary GAP available with Storyline");
+   SmcRecord direct;
+   TestAssert(manager.GetLatest(MSNR_GAP,direct) && direct.id==gap.id,"direct query matches the snapshot");
+   TestAssert(!manager.GetLatest(ICT_SMT,direct) && direct.id=="","disabled detector clears previous result");
    int gapIndex=snapshot.ModuleIndex(MSNR_GAP);
    TestAssert(gapIndex>=0 && snapshot.modules[gapIndex].truncated,"MSNR output respects per-concept limit");
    config.msnrHigherTimeframe=PERIOD_CURRENT;
 
    TestAssert(!manager.Init("SMC_MANAGER_MISSING_PRIMARY",PERIOD_M1,config),"module init failure after prior success");
+   TestAssert(!manager.GetLatest(MSNR_GAP,direct),"failed reinitialization clears direct access");
    TestAssert(!manager.IsInitialized(),"failed module init leaves manager uninitialized");
    TestEqual(manager.GetStatus(),SMC_STATUS_ERROR,"legacy module init failure preserves error status");
    TestAssert(!manager.GetSnapshot(snapshot),"failed module init clears snapshot watermark");
