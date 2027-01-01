@@ -48,5 +48,12 @@ void OnStart()
    MSNRBar(bar,7,104,103,102,105);
    SmcAdvanceMSNR(level,bar,bar.time+60,0.01);
    TestAssert(level.state == "SBR_RETEST" && level.direction == -1,"SBR retest");
+
+   MSNRBar(bar,2,102,104,99,107);
+   TestAssert(SmcMSNRLevel(down,bar,"TEST",PERIOD_M1,level),"V support detected");
+   TestAssert(level.concept == MSNR_V && level.direction == 1,"V starts as support");
+   TestAssert(level.lower == 101 && level.upper == 102,"unequal junction preserves both prices");
+   TestAssert(!SmcMSNRBreak(level,101.5,0.01) && SmcMSNRBreak(level,100.99,0.01),
+              "support break must clear the far edge");
    TestFinish();
   }
