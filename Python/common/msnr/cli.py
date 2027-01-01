@@ -12,6 +12,7 @@ import pandas as pd
 from ..data_loader import DataLoader
 from .bars import MSNRConfig
 from .dataset import make_dataset
+from .demo import demo_bars
 from .model import MSNRModel
 from .replay import build_features
 from .training import train
@@ -137,6 +138,19 @@ def predict(args: argparse.Namespace) -> dict:
     }
 
 
+def demo(args: argparse.Namespace) -> dict:
+    primary, higher = demo_bars()
+    config = MSNRConfig("M1", 0.01, "M5")
+    result = train(primary, config, higher, symbol="DEMO")
+    folder = args.output_dir
+    folder.mkdir(parents=True, exist_ok=False)
+    primary.to_csv(folder / "M1.csv", index=False)
+    higher.to_csv(folder / "M5.csv", index=False)
+    result.model.save(folder / "demo.msnr.json")
+    write_csv(result.predictions, folder / "holdout.csv")
+    return {"synthetic": True, "output_dir": str(folder), **result.metrics}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -185,6 +199,16 @@ def main(argv: list[str] | None = None) -> int:
     score.add_argument("--symbol", help="Symbol of the CSV inputs")
     score.add_argument("--higher-csv", type=Path)
     score.set_defaults(run=predict)
+    example = commands.add_parser(
+        "demo", help="Train on synthetic M1/M5 data without an MT5 terminal"
+    )
+    example.add_argument(
+        "--output-dir",
+        type=Path,
+        required=True,
+        help="New directory for CSVs and model",
+    )
+    example.set_defaults(run=demo)
     args = parser.parse_args(argv)
     try:
         report = args.run(args)
