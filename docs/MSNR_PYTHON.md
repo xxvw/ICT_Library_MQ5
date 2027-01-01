@@ -35,3 +35,22 @@ Each row is indexed by the primary **close** (`as_of`), starting with the second
 Distances use the close minus the nearest zone edge, with zero inside a zone. Equal distances prefer the newer formation. Use `support_count` and `resistance_count` to distinguish missing sides from zero distance.
 
 `story_ready` is zero when disabled or warming up. With ready history, direction is +1 for bullish, −1 for bearish and zero for no story. A pending direction records the higher rejection. Check `story_confirmed` for the lower break or `story_new_break` for just the confirming candle. Break measurements are zero until confirmation. `story_break_ticks` is positive in the breakout direction. `story_target_ticks` is the current close minus the broken edge in ticks.
+
+## Read an EA snapshot
+
+For one observation, enable MSNR in the [export EA](MSNR.md#choose-an-export-mode). From the repository root, reuse the standard reader to validate the JSON before projecting its MSNR fields.
+
+```python
+import sys
+sys.path.insert(0, "Python")
+from examples.python.read_snapshot import load_snapshot
+from common.msnr import snapshot_features
+
+snapshot = load_snapshot("EURUSD_M15.json")
+row = snapshot_features(snapshot, close=1.08235, tick_size=0.00001)
+print(row.name, row["story_confirmed"])
+```
+
+Replace `1.08235` with the actual primary close at the snapshot's `as_of`. The file contains pattern prices and omits OHLC history. A single snapshot yields one row. The three level modules must be ready at the same cutoff. A partial overall snapshot is usable when these modules are ready. Counts reflect any per-concept truncation. Compare replay and snapshot rows using the same symbol, interval, history window and settings.
+
+The full local check compares all 41 features on a fresh [M1/M5 MT5 fixture](../tests/TestMSNR.mq5). Separate tests cover pending and bearish cases, retests and unchanged earlier rows when future candles arrive.
