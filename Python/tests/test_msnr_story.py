@@ -71,3 +71,12 @@ class StoryTests(unittest.TestCase):
         story = t.current()
         self.assertEqual(story.confirmed, pd.Timestamp("2026-01-05 00:16"))
         self.assertEqual((story.target, story.breakout), (105, 106))
+
+    def test_previously_broken(self):
+        t = bullish()
+        a = candle(12, 102, 105, 102, 105, 1)
+        b = candle(13, 105, 103, 102, 105, 1)
+        t.primary_close(b, 1, pair(a, b, 1))
+        t.primary_close(candle(14, 103, 106, 102, 107, 1), 2, None)
+        t.primary_close(candle(15, 106, 107, 105, 108, 1), 3, None)
+        self.assertIsNone(t.current().confirmed)
