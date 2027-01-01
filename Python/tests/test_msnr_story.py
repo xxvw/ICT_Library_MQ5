@@ -43,3 +43,15 @@ class StoryTests(unittest.TestCase):
         ]:
             t.higher_close(bar)
         self.assertIsNone(t.current())
+
+    def test_two_sided_wick(self):
+        t = StoryTracker(MSNRConfig("M1", 0.01, "M5"))
+        for bar in [
+            candle(0, 108, 100, 99, 108),
+            candle(5, 100, 110, 100, 111),
+            candle(10, 110, 105, 104, 111),
+            candle(15, 105, 106, 100, 110),
+        ]:
+            t.higher_close(bar)
+        self.assertEqual(len(t.stories), 2)
+        self.assertIsNone(t.current())
