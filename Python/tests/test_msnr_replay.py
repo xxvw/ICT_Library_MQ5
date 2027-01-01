@@ -1,0 +1,52 @@
+"""Mirror ExportMSNRFixture in tests/TestMSNR.mq5."""
+
+import sys
+import unittest
+from pathlib import Path
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from common.msnr import MSNRConfig, build_features
+
+
+def frame(rows):
+    data = pd.DataFrame(rows, columns=["minute", "open", "close", "low", "high"])
+    data["datetime"] = pd.Timestamp("2026-01-05") + pd.to_timedelta(
+        data.pop("minute"), unit="min"
+    )
+    return data
+
+
+def fixture():
+    primary = frame(
+        [
+            (4, 108, 100, 99, 109),
+            (5, 100, 102, 99, 102),
+            *((i, 102, 102, 102, 102) for i in range(6, 9)),
+            (9, 102, 104, 102, 105),
+            (10, 104, 103, 103, 106),
+            (11, 103, 101, 100, 103),
+            (12, 101, 102, 101, 102),
+            (13, 102, 105, 102, 105),
+            (14, 105, 103, 102, 105),
+            (15, 103, 106, 102, 107),
+        ]
+    )
+    higher = frame(
+        [(0, 108, 100, 99, 109), (5, 100, 104, 99, 105), (10, 104, 103, 100, 106)]
+    )
+    config = MSNRConfig("M1", 0.01, "M5", max_records_per_concept=1)
+    return primary, config, higher
+
+
+class ReplayTests(unittest.TestCase):
+    def test_fixture(self):
+        result = build_features(*fixture())
+        self.assertEqual(result.index.name, "as_of")
+        self.assertEqual(result.story_ready.tail(3).tolist(), [0, 1, 1])
+        self.assertEqual(result.story_pending.tail(3).tolist(), [0, 1, 0])
+        self.assertEqual(result.story_new_break.tail(3).tolist(), [0, 0, 1])
+        self.assertEqual(result.story_break_ticks.iloc[-1], 100)
+        self.assertEqual(result.story_age_minutes.iloc[-1], 1)
+        self.assertEqual(result.msnr_a_count.iloc[-1], 1)
