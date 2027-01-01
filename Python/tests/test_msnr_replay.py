@@ -50,3 +50,10 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(result.story_break_ticks.iloc[-1], 100)
         self.assertEqual(result.story_age_minutes.iloc[-1], 1)
         self.assertEqual(result.msnr_a_count.iloc[-1], 1)
+
+    def test_primary_prefix(self):
+        primary, config, higher = fixture()
+        original = build_features(primary, config, higher)
+        for length in (2, 8, 11):
+            actual = build_features(primary.iloc[:length], config, higher)
+            pd.testing.assert_frame_equal(original.iloc[: length - 1], actual)
