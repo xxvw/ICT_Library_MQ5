@@ -91,3 +91,18 @@ class StoryTests(unittest.TestCase):
         self.assertIsNone(t.current().confirmed)
         t.primary_close(candle(16, 104.5, 105.01, 102, 107, 1), 5, None)
         self.assertEqual(t.current().target, 105)
+
+    def test_bearish_confirmation(self):
+        t = StoryTracker(MSNRConfig("M1", 0.01, "M5"))
+        for b in [
+            candle(0, 100, 110, 99, 112),
+            candle(5, 110, 106, 105, 111),
+            candle(10, 106, 107, 104, 110),
+        ]:
+            t.higher_close(b)
+        a = candle(13, 108, 105, 105, 109, 1)
+        b = candle(14, 105, 107, 105, 108, 1)
+        t.primary_close(b, 1, pair(a, b, 1))
+        t.primary_close(candle(15, 107, 104, 103, 108, 1), 2, None)
+        self.assertEqual(t.current().parent.side, -1)
+        self.assertEqual((t.current().target, t.current().breakout), (105, 104))
