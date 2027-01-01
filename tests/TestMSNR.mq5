@@ -131,5 +131,14 @@ void OnStart()
    SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
    TestAssert(snapshot.Latest(MSNR_STORYLINE,story) && story.state == "PENDING",
               "the previously broken A cannot confirm again");
+   ArrayResize(higher,4);
+   MSNRBar(higher[3],15,103,98,97,104);
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   TestAssert(snapshot.Latest(MSNR_STORYLINE,story) && story.id == storyID,
+              "forming higher close cannot invalidate a story");
+   snapshot.asOf = higher[3].time+300;
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   TestAssert(snapshot.IsReady(MSNR_STORYLINE) && !snapshot.Latest(MSNR_STORYLINE,story),
+              "closed higher break removes the current story");
    TestFinish();
   }
