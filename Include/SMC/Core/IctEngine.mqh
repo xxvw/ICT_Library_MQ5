@@ -175,7 +175,8 @@ bool SmcEvaluateICT(const MqlRates &rates[],const MqlRates &daily[],const MqlRat
                     const datetime coverageStart = 0,const datetime coverageEnd = 0)
   {
    string reason;
-   if(!config.Validate(reason) || symbol == "" || PeriodSeconds(timeframe) <= 0 || ArrayGetAsSeries(rates) ||
+   if(!config.Validate(reason) || !config.ValidateTimeframes(timeframe,reason) ||
+      symbol == "" || ArrayGetAsSeries(rates) ||
       !MathIsValidNumber(tick) || tick <= 0 || !MathIsValidNumber(pip) || pip <= 0)
      {
       if(reason == "") reason = "Invalid symbol, timeframe or price increment";
