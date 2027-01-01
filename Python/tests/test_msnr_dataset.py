@@ -6,7 +6,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from common.msnr import FEATURE_COLUMNS, MSNRConfig, make_dataset
+from common.msnr import FEATURE_COLUMNS, MSNRConfig, make_dataset, split_dataset
 from common.msnr.dataset import forward_labels
 
 
@@ -72,3 +72,10 @@ class DatasetTests(unittest.TestCase):
         self.assertTrue(data.story_ready.all())
         with self.assertRaisesRegex(ValueError, "No labeled"):
             make_dataset(sample(25), config, higher.head(2))
+
+    def test_purge(self):
+        data = make_dataset(sample(25), MSNRConfig("M1", 1), horizon=4)
+        train, test = split_dataset(data, test_fraction=0.25)
+        self.assertEqual((len(train), len(test)), (11, 5))
+        self.assertLess(train.target_at.max(), test.index.min())
+        self.assertEqual(data.target_at.iloc[11], test.index.min())
