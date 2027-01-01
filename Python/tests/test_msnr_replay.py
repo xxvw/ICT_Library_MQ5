@@ -81,3 +81,13 @@ class ReplayTests(unittest.TestCase):
         cols = [c for c in expected if not c.startswith("story_")]
         pd.testing.assert_frame_equal(result[cols], expected[cols])
         self.assertFalse(result.filter(like="story_").to_numpy().any())
+
+    def test_incomplete_inputs(self):
+        primary, config, higher = fixture()
+        for args in [
+            (primary, config),
+            (primary, MSNRConfig("M1", 0.01), higher),
+            (primary.head(1), config, higher),
+        ]:
+            with self.assertRaises(ValueError):
+                build_features(*args)
