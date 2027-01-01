@@ -39,17 +39,10 @@ void EngineRates(MqlRates &rates[], const int count)
      }
   }
 
-int EngineModuleIndex(const SmcSnapshot &snapshot, const ENUM_SMC_CONCEPT concept)
-  {
-   for(int i = 0; i < ArraySize(snapshot.modules); i++)
-      if(snapshot.modules[i].concept == concept) return i;
-   return -1;
-  }
-
 void EngineModuleIs(const SmcSnapshot &snapshot, const ENUM_SMC_CONCEPT concept,
                     const ENUM_SMC_STATUS status, const string label)
   {
-   int index = EngineModuleIndex(snapshot, concept);
+   int index = snapshot.ModuleIndex(concept);
    TestAssert(index >= 0, label + " module is present");
    if(index >= 0) TestEqual(snapshot.modules[index].status, status, label);
   }
@@ -184,6 +177,17 @@ void EngineTestOptionalInputs()
    EngineModuleIs(snapshot, ICT_SESSION_HIGH, SMC_STATUS_NOT_READY, "missing M1 is explicit");
 
    config.enableCalendar = false;
+   config.msnrHigherTimeframe = PERIOD_H1;
+   SmcUnavailableSnapshot(snapshot,config,"TEST",PERIOD_M1,SMC_STATUS_NOT_READY,"history");
+   EngineModuleIs(snapshot, MSNR_STORYLINE, SMC_STATUS_NOT_READY, "requested Storyline needs primary history");
+   config.enableMSNR = true;
+   TestAssert(!SmcEvaluateICT(rates,empty,empty,empty,empty,config,"TEST",PERIOD_M1,0.01,0.1,0.01,snapshot),
+              "original replay has no supplied higher candles");
+   TestEqual(snapshot.status,SMC_STATUS_PARTIAL,"missing higher history is partial");
+   EngineModuleIs(snapshot,MSNR_STORYLINE,SMC_STATUS_NOT_READY,"no implicit higher data");
+   TestAssert(snapshot.IsReady(MSNR_GAP),"primary levels survive higher history shortage");
+   config.enableMSNR = false;
+   config.msnrHigherTimeframe = PERIOD_CURRENT;
    config.smtSymbol = "COMPARE";
    TestAssert(!SmcEvaluateICT(rates, empty, empty, empty, empty, config,
                              "TEST", PERIOD_M1, 0.01, 0.1, 0.01, snapshot),
@@ -198,6 +202,7 @@ void EngineTestOptionalInputs()
                              "TEST", PERIOD_M1, 0.01, 0.1, 0.01, snapshot),
               "partial PO3 update does not return success");
    TestEqual(snapshot.status, SMC_STATUS_PARTIAL, "PO3 without accumulation history is partial");
+   EngineModuleIs(snapshot, MSNR_A, SMC_STATUS_DISABLED, "MSNR independent of calendar");
    EngineModuleIs(snapshot, ICT_PO3, SMC_STATUS_NOT_READY, "PO3 missing M1 is explicit");
   }
 
@@ -257,11 +262,15 @@ void EngineTestFinalization()
       TestAssert(snapshot.records[1].id == "other-concept", "sort uses concept after identical timestamps");
       TestAssert(snapshot.records[2].id == "latest", "sort places latest confirmation last");
      }
-   int displaced = EngineModuleIndex(snapshot, ICT_DISPLACEMENT);
-   int shifted = EngineModuleIndex(snapshot, ICT_MSS);
+   int displaced = snapshot.ModuleIndex(ICT_DISPLACEMENT);
+   int shifted = snapshot.ModuleIndex(ICT_MSS);
    TestAssert(displaced >= 0 && shifted >= 0, "finalization preserves module statuses");
    if(displaced >= 0) TestAssert(snapshot.modules[displaced].truncated, "capped module is marked truncated");
    if(shifted >= 0) TestAssert(!snapshot.modules[shifted].truncated, "uncapped module remains complete");
+
+   SmcFinalizeSnapshot(snapshot, rates);
+   TestEqual(ArraySize(snapshot.records), 3, "repeated finalization preserves retained records");
+   if(displaced >= 0) TestAssert(snapshot.modules[displaced].truncated, "truncation survives a second pass");
 
    snapshot.Reset();
    snapshot.config = config;

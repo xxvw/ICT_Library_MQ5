@@ -11,6 +11,9 @@ input ENUM_TIMEFRAMES InpTimeframe = PERIOD_CURRENT;       // CURRENT uses the c
 input string          InpFolder = "SMC_Export";           // Relative folder in Common/Files
 input string          InpSMTSymbol = "";                  // Optional positive-correlation comparison
 
+input bool            InpEnableMSNR = false;               // Include primary A, V and GAP levels
+input ENUM_TIMEFRAMES InpMSNRHigher = PERIOD_CURRENT;     // Higher period enables Storyline and levels
+
 CSmcManager snapshot_manager;
 string snapshot_symbol;
 ENUM_TIMEFRAMES snapshot_timeframe;
@@ -104,6 +107,15 @@ int OnInit()
    config.SetDefaults();
    config.enableDraw = false;
    config.smtSymbol = InpSMTSymbol;
+   config.enableMSNR = InpEnableMSNR;
+   config.msnrHigherTimeframe = InpMSNRHigher;
+   string reason;
+   if(!config.ValidateTimeframes(snapshot_timeframe,reason))
+     {
+      Print(reason);
+      ReleaseSnapshotResources();
+      return INIT_PARAMETERS_INCORRECT;
+     }
    if(!snapshot_manager.Init(snapshot_symbol, snapshot_timeframe, config))
      {
       Print("Snapshot manager initialization failed.");

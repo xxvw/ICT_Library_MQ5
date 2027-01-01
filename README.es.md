@@ -12,6 +12,7 @@ La detección utiliza velas cerradas y la hora del bróker. Las reglas numérica
 | --- | --- |
 | Estructura y zonas | Máximos y mínimos de oscilación confirmados, BOS, CHoCH, bloques de órdenes, FVG, bloques de ruptura, liquidez, prima/descuento, OTE y sesiones |
 | Patrones ICT adicionales | Desplazamiento, MSS, IFVG, BPR, máximos/mínimos del día y la semana anteriores y de sesiones finalizadas, gaps de apertura diarios/semanales del bróker, divergencia SMT y Power of Three |
+| [MSNR 2.0](docs/MSNR.md) | Niveles A, V y GAP, primer contacto, cambios de función, nuevos contactos y Storyline en dos periodos |
 | Acceso a los datos | `SmcConfig`, `SmcSnapshot`, disponibilidad por concepto, identificadores de registro estables, estados del ciclo de vida, JSON UTF-8 y exportación CSV existente |
 | Ejemplos | Un EA de exportación de instantáneas que no envía órdenes; seis lectores JSON en otros lenguajes; el visualizador y el EA de trading de ejemplo existentes |
 | Análisis opcional | Fortaleza de divisas, análisis de volatilidad histórica, scripts de entrenamiento en Python y utilidades ONNX |
@@ -22,6 +23,19 @@ La detección utiliza velas cerradas y la hora del bróker. Las reglas numérica
 2. Copia `Include/SMC/` en `MQL5/Include/SMC/` y `Experts/SMC_Snapshot_Export.mq5` en `MQL5/Experts/`.
 3. Compila el EA de exportación en MetaEditor, añádelo a un gráfico y consulta su registro de Expertos. Exporta una nueva instantánea al cierre de cada vela sin realizar operaciones.
 4. Lee el archivo JSON del directorio compartido `Terminal/Common/Files/` de MT5 con uno de los ejemplos siguientes.
+
+### MSNR 2.0
+
+| Resultado en M15 | `SMC_Snapshot_Export` | `SmcConfig` |
+| --- | --- | --- |
+| Solo niveles A, V y GAP | `InpEnableMSNR = true` | `config.enableMSNR = true;` |
+| Niveles y Storyline de H4 | `InpMSNRHigher = PERIOD_H4` | `config.msnrHigherTimeframe = PERIOD_H4;` |
+
+MSNR está desactivado por defecto. Elige una fila y usa la columna que corresponda a tu integración. En tu propio EA, aplica el ajuste después de `config.SetDefaults()` y antes de `smc.Init()`. El periodo superior debe ser mayor que el principal. Consulta las [reglas y el ejemplo de EA en inglés](docs/MSNR.md).
+
+Para EURUSD en M15, la ruta predeterminada es `Terminal/Common/Files/SMC_Export/EURUSD_M15.json`. Filtra los resultados con `--concept MSNR_STORYLINE`. El estado `PENDING` indica un rechazo en H4. El estado `CONFIRMED` indica que una vela posterior de M15 cerró más allá del nivel objetivo.
+
+### Ejemplo en MQL5 con la configuración predeterminada
 
 Para integrar la biblioteca en MQL5, inicializa una configuración y comprueba tanto el éxito de la actualización como el estado de la instantánea:
 

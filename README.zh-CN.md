@@ -12,6 +12,7 @@
 | --- | --- |
 | 结构与区域 | 已确认的摆动高低点、BOS、CHoCH、订单块、FVG、破坏块、流动性、溢价/折价、OTE 和交易时段 |
 | 其他 ICT 形态 | 位移、MSS、IFVG、BPR、前一日/周及已结束交易时段的高低点、经纪商日/周开盘缺口、SMT 背离和 Power of Three |
+| [MSNR 2.0](docs/MSNR.md) | A、V 和 GAP 水平的首次触及、支撑阻力互换、再次测试及双周期 Storyline |
 | 数据访问 | `SmcConfig`、`SmcSnapshot`、各概念的就绪状态、稳定的记录 ID、生命周期状态、UTF-8 JSON 及现有 CSV 导出 |
 | 示例 | 不下单的快照导出 EA、六种外部语言的 JSON 读取器、现有可视化工具和示例交易 EA |
 | 可选分析 | 货币强弱、历史波动率分析、Python 训练脚本和 ONNX 工具 |
@@ -22,6 +23,19 @@
 2. 将 `Include/SMC/` 复制到 `MQL5/Include/SMC/`，将 `Experts/SMC_Snapshot_Export.mq5` 复制到 `MQL5/Experts/`。
 3. 在 MetaEditor 中编译导出 EA，将其加载到图表，并查看 Experts 日志。每根 K 线收盘时，它会导出新快照，不会下单。
 4. 使用下方示例读取 MT5 共享目录 `Terminal/Common/Files/` 中的 JSON 文件。
+
+### MSNR 2.0
+
+| M15 输出 | `SMC_Snapshot_Export` | `SmcConfig` |
+| --- | --- | --- |
+| 仅 A、V 和 GAP 水平 | `InpEnableMSNR = true` | `config.enableMSNR = true;` |
+| 水平与 H4 Storyline | `InpMSNRHigher = PERIOD_H4` | `config.msnrHigherTimeframe = PERIOD_H4;` |
+
+MSNR 默认关闭。选择所需功能对应的行，再按集成方式选择一列。自编 EA 应在 `config.SetDefaults()` 之后、`smc.Init()` 之前设置参数。高周期必须长于主周期。参阅[判定规则和 EA 示例（英文）](docs/MSNR.md)。
+
+EURUSD 的 M15 数据默认写入 `Terminal/Common/Files/SMC_Export/EURUSD_M15.json`。在读取示例中使用 `--concept MSNR_STORYLINE` 筛选结果。`PENDING` 表示 H4 在该水平出现反弹或回落，`CONFIRMED` 表示之后的 M15 收盘价已突破目标水平。
+
+### 使用默认设置的 MQL5 示例
 
 在 MQL5 中集成时，请初始化配置，并同时检查更新是否成功和快照状态：
 

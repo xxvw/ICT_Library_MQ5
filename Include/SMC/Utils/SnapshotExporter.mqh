@@ -43,6 +43,13 @@ private:
                                 parts.mon, parts.day, parts.hour, parts.min, parts.sec));
      }
 
+   static string TimeframeName(const ENUM_TIMEFRAMES timeframe)
+     {
+      string name = EnumToString(timeframe);
+      StringReplace(name, "PERIOD_", "");
+      return name;
+     }
+
    static bool ValidStatus(const ENUM_SMC_STATUS value)
      { return value >= SMC_STATUS_READY && value <= SMC_STATUS_DISABLED; }
 
@@ -100,7 +107,11 @@ private:
          ",\"enable_ifvg\":" + Boolean(config.enableIFVG) +
          ",\"enable_bpr\":" + Boolean(config.enableBPR) +
          ",\"enable_cs\":" + Boolean(config.enableCS) +
-         ",\"enable_vix\":" + Boolean(config.enableVIX) + ",\"sessions\":[";
+         ",\"enable_vix\":" + Boolean(config.enableVIX);
+      if(config.IsMSNREnabled()) json += ",\"enable_msnr\":true";
+      if(config.HasStoryline())
+         json += ",\"msnr_higher_timeframe\":" + Quote(TimeframeName(config.msnrHigherTimeframe));
+      json += ",\"sessions\":[";
       for(int i = 0; i < 3; i++)
         {
          if(i > 0) json += ",";
@@ -166,16 +177,20 @@ public:
      {
       json = "";
       if(!Validate(snapshot)) return false;
-      string tf = EnumToString(snapshot.timeframe);
-      StringReplace(tf, "PERIOD_", "");
+      string tf = TimeframeName(snapshot.timeframe);
       string result = "{\"schema_version\":" + Quote(SMC_SNAPSHOT_SCHEMA_VERSION) +
          ",\"library_version\":" + Quote(SMC_LIB_VERSION) + ",\"symbol\":" + Quote(snapshot.symbol) +
          ",\"timeframe\":" + Quote(tf) + ",\"time_basis\":\"broker\",\"as_of\":" + Timestamp(snapshot.asOf) +
          ",\"status\":" + Quote(SmcStatusName(snapshot.status)) + ",\"message\":" + Quote(snapshot.message) + ",\"config\":" + ConfigJSON(snapshot.config) +
          ",\"modules\":[";
+      bool first = true;
       for(int i = 0; i < ArraySize(snapshot.modules); i++)
         {
-         if(i > 0) result += ",";
+         // Preserve the original wire format for consumers with a closed concept list.
+         if(!snapshot.config.IsMSNREnabled() && SmcIsMSNR(snapshot.modules[i].concept) &&
+            snapshot.modules[i].status == SMC_STATUS_DISABLED) continue;
+         if(!first) result += ",";
+         first = false;
          result += "{\"concept\":" + Quote(SmcConceptName(snapshot.modules[i].concept)) +
             ",\"status\":" + Quote(SmcStatusName(snapshot.modules[i].status)) +
             ",\"as_of\":" + Timestamp(snapshot.modules[i].asOf) +

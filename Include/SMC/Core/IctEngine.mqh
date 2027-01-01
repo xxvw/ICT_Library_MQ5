@@ -2,6 +2,7 @@
 #ifndef __SMC_ICT_ENGINE_MQH__
 #define __SMC_ICT_ENGINE_MQH__
 
+#include "ClosedBars.mqh"
 #include "SmcSnapshot.mqh"
 #include "../ICT/Displacement.mqh"
 #include "../ICT/MarketStructureShift.mqh"
@@ -9,6 +10,7 @@
 #include "../ICT/BalancedPriceRange.mqh"
 #include "../ICT/SMTDivergence.mqh"
 #include "../ICT/SessionRanges.mqh"
+#include "../ICT/MSNRStoryline.mqh"
 #include "../ICT/PowerOfThree.mqh"
 
 bool SmcConceptEnabled(const ENUM_SMC_CONCEPT concept,const SmcConfig &config)
@@ -20,6 +22,8 @@ bool SmcConceptEnabled(const ENUM_SMC_CONCEPT concept,const SmcConfig &config)
    if(concept == ICT_BPR) return config.enableBPR;
    if(concept == ICT_SMT) return config.IsSMTEnabled();
    if(concept == ICT_PO3) return config.enablePO3;
+   if(concept == MSNR_STORYLINE) return config.HasStoryline();
+   if(SmcIsMSNR(concept)) return config.IsMSNREnabled();
    return config.enableCalendar;
   }
 
@@ -102,9 +106,41 @@ bool SmcKeepHistoricalRecord(const SmcRecord &record)
    // zones and gaps remain useful even when formed during the warmup period.
    if(record.concept >= ICT_PREVIOUS_DAY_HIGH && record.concept <= ICT_SESSION_LOW)
       return true;
+   if(SmcIsMSNR(record.concept)) return record.active;
    return record.active && (record.concept == ICT_ORDER_BLOCK || record.concept == ICT_FVG ||
           record.concept == ICT_BREAKER || record.concept == ICT_IFVG || record.concept == ICT_BPR ||
           record.concept == ICT_DAILY_GAP || record.concept == ICT_WEEKLY_GAP);
+  }
+
+// Count the sorted records once. Discard each concept's oldest excess
+// entries in place without allocating a keep flag for every detection.
+void SmcLimitRecords(SmcSnapshot &snapshot)
+  {
+   int remaining[SMC_CONCEPT_COUNT];
+   ArrayInitialize(remaining,0);
+   int count = ArraySize(snapshot.records);
+   int limit = snapshot.config.maxRecordsPerConcept;
+   for(int i = 0; i < count; i++)
+     {
+      int concept = (int)snapshot.records[i].concept;
+      if(concept >= 0 && concept < SMC_CONCEPT_COUNT) remaining[concept]++;
+     }
+   for(int i = 0; i < ArraySize(snapshot.modules); i++)
+     {
+      int concept = (int)snapshot.modules[i].concept;
+      if(concept >= 0 && concept < SMC_CONCEPT_COUNT && remaining[concept] > limit)
+         snapshot.modules[i].truncated = true;
+     }
+   int out = 0;
+   for(int i = 0; i < count; i++)
+     {
+      int concept = (int)snapshot.records[i].concept;
+      if(concept < 0 || concept >= SMC_CONCEPT_COUNT) continue;
+      if(remaining[concept]-- > limit) continue;
+      if(out != i) snapshot.records[out] = snapshot.records[i];
+      out++;
+     }
+   ArrayResize(snapshot.records,out);
   }
 
 // Run after all dependencies and legacy adapters. Capping earlier could change
@@ -129,45 +165,23 @@ void SmcFinalizeSnapshot(SmcSnapshot &snapshot,const MqlRates &rates[])
       snapshot.message = "Cannot allocate snapshot sorting storage";
       return;
      }
-   int counts[SMC_CONCEPT_COUNT];
-   ArrayInitialize(counts,0);
-   bool retain[];
-   if(ArrayResize(retain,kept) != kept)
-     {
-      ArrayResize(snapshot.records,0);
-      snapshot.status = SMC_STATUS_ERROR;
-      snapshot.message = "Cannot allocate snapshot output limit storage";
-      return;
-     }
-   ArrayInitialize(retain,false);
-   for(int i = kept-1; i >= 0; i--)
-     {
-      int concept = (int)snapshot.records[i].concept;
-      if(concept < 0 || concept >= SMC_CONCEPT_COUNT) continue;
-      counts[concept]++;
-      if(counts[concept] <= snapshot.config.maxRecordsPerConcept) retain[i] = true;
-      else
-         for(int m = 0; m < ArraySize(snapshot.modules); m++)
-            if((int)snapshot.modules[m].concept == concept) snapshot.modules[m].truncated = true;
-     }
-   int out = 0;
-   for(int i = 0; i < kept; i++)
-      if(retain[i]) snapshot.records[out++] = snapshot.records[i];
-   ArrayResize(snapshot.records,out);
+   SmcLimitRecords(snapshot);
    SmcAggregateStatus(snapshot);
   }
 
 // Daily/weekly arrays include the current period for its open/time only. All
 // other arrays exclude forming bars. coverageStart/End attest a synchronized,
 // successful M1 request, including legitimate weekends without traded bars.
-bool SmcEvaluateICT(const MqlRates &rates[],const MqlRates &daily[],const MqlRates &weekly[],
-                    const MqlRates &minutes[],const MqlRates &companion[],const SmcConfig &config,
+bool SmcEvaluateWithHigher(const MqlRates &rates[],const MqlRates &daily[],const MqlRates &weekly[],
+                    const MqlRates &minutes[],const MqlRates &companion[],const MqlRates &higher[],
+                    const SmcConfig &config,
                     const string symbol,const ENUM_TIMEFRAMES timeframe,const double tick,
                     const double pip,const double companionTick,SmcSnapshot &snapshot,
                     const datetime coverageStart = 0,const datetime coverageEnd = 0)
   {
    string reason;
-   if(!config.Validate(reason) || symbol == "" || PeriodSeconds(timeframe) <= 0 || ArrayGetAsSeries(rates) ||
+   if(!config.Validate(reason) || !config.ValidateTimeframes(timeframe,reason) ||
+      symbol == "" || ArrayGetAsSeries(rates) ||
       !MathIsValidNumber(tick) || tick <= 0 || !MathIsValidNumber(pip) || pip <= 0)
      {
       if(reason == "") reason = "Invalid symbol, timeframe or price increment";
@@ -175,16 +189,11 @@ bool SmcEvaluateICT(const MqlRates &rates[],const MqlRates &daily[],const MqlRat
       return false;
      }
    int count = ArraySize(rates);
-   for(int i = 0; i < count; i++)
-      if(rates[i].time <= 0 || (i > 0 && rates[i].time <= rates[i-1].time) ||
-         !MathIsValidNumber(rates[i].open) || !MathIsValidNumber(rates[i].close) ||
-         !MathIsValidNumber(rates[i].high) || !MathIsValidNumber(rates[i].low) ||
-         rates[i].high < MathMax(rates[i].open,rates[i].close) ||
-         rates[i].low > MathMin(rates[i].open,rates[i].close) || rates[i].low > rates[i].high)
-        {
-         SmcUnavailableSnapshot(snapshot,config,symbol,timeframe,SMC_STATUS_ERROR,"Invalid chronological primary OHLC");
-         return false;
-        }
+   if(!SmcValidBars(rates))
+     {
+      SmcUnavailableSnapshot(snapshot,config,symbol,timeframe,SMC_STATUS_ERROR,"Invalid chronological primary OHLC");
+      return false;
+     }
    if(count < config.lookbackBars+config.WarmupBars())
      {
       SmcUnavailableSnapshot(snapshot,config,symbol,timeframe,SMC_STATUS_NOT_READY,"Primary history is shorter than lookback plus warmup");
@@ -202,8 +211,33 @@ bool SmcEvaluateICT(const MqlRates &rates[],const MqlRates &daily[],const MqlRat
    SmcDetectCalendar(rates,daily,weekly,minutes,config,symbol,timeframe,tick,snapshot,coverageStart,coverageEnd);
    SmcDetectSMT(rates,companion,config,symbol,timeframe,tick,companionTick,snapshot);
    SmcDetectPO3(rates,minutes,config,symbol,timeframe,tick,snapshot,coverageStart,coverageEnd);
+   // A fresh snapshot cannot contain stale MSNR records. Avoid scanning
+   // every ICT record four times when the extension is disabled.
+   if(config.IsMSNREnabled())
+     {
+      SmcDetectMSNRLevels(rates,snapshot,tick);
+      SmcDetectMSNRStoryline(rates,higher,snapshot,tick);
+     }
+   else
+     {
+      SmcMSNRLevelStatus(snapshot,SMC_STATUS_DISABLED,0,"Disabled by configuration");
+      SmcSetModuleStatus(snapshot,MSNR_STORYLINE,SMC_STATUS_DISABLED,0,false,"Disabled by configuration");
+     }
    SmcFinalizeSnapshot(snapshot,rates);
    return snapshot.status == SMC_STATUS_READY;
+  }
+
+// Keep the original replay entry point. Without supplied higher candles
+// requested Storyline data remains explicitly unavailable.
+bool SmcEvaluateICT(const MqlRates &rates[],const MqlRates &daily[],const MqlRates &weekly[],
+                    const MqlRates &minutes[],const MqlRates &companion[],const SmcConfig &config,
+                    const string symbol,const ENUM_TIMEFRAMES timeframe,const double tick,
+                    const double pip,const double companionTick,SmcSnapshot &snapshot,
+                    const datetime coverageStart = 0,const datetime coverageEnd = 0)
+  {
+   MqlRates empty[];
+   return SmcEvaluateWithHigher(rates,daily,weekly,minutes,companion,empty,config,symbol,timeframe,
+                                tick,pip,companionTick,snapshot,coverageStart,coverageEnd);
   }
 
 #endif

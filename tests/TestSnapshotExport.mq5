@@ -9,6 +9,7 @@ void BuildExportFixture(SmcSnapshot &snapshot)
    snapshot.timeframe = PERIOD_M15;
    snapshot.asOf = D'2026.09.18 12:00:00';
    snapshot.status = SMC_STATUS_READY;
+   snapshot.config.msnrHigherTimeframe = PERIOD_H4;
    snapshot.message = "diagnostic\nmessage";
    for(int i = 0; i < SMC_CONCEPT_COUNT; i++)
       SmcSetModuleStatus(snapshot, (ENUM_SMC_CONCEPT)i, SMC_STATUS_READY, snapshot.asOf);
@@ -92,6 +93,8 @@ void OnStart()
    BuildExportFixture(snapshot);
    string json;
    TestAssert(CSmcSnapshotExporter::Serialize(snapshot, json), "complete snapshot serializes");
+   TestAssert(StringFind(json, "\"enable_msnr\":true") >= 0, "effective MSNR switch");
+   TestAssert(StringFind(json, "\"msnr_higher_timeframe\":\"H4\"") >= 0, "MSNR higher timeframe");
    TestAssert(StringFind(json, "\"schema_version\":\"1.0\"") >= 0, "schema version");
    TestAssert(StringFind(json, "\"as_of\":\"2026-09-18T12:00:00\"") >= 0, "broker ISO time without Z");
    TestAssert(StringFind(json, "\\u0001") >= 0, "control character escaped");

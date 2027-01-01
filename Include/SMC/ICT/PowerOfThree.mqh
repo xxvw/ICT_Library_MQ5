@@ -14,14 +14,7 @@ bool SmcPO3AtLeastTick(const double difference,const double tick)
 
 void SmcRemovePO3Records(SmcSnapshot &snapshot)
   {
-   int count=ArraySize(snapshot.records),target=0;
-   for(int i=0;i<count;i++)
-      if(snapshot.records[i].concept!=ICT_PO3)
-        {
-         if(target!=i) snapshot.records[target]=snapshot.records[i];
-         target++;
-        }
-   ArrayResize(snapshot.records,target);
+   SmcClearPatternRecords(snapshot, ICT_PO3);
   }
 
 // Each stage is an immutable confirmation event. Only active/updatedAt change
