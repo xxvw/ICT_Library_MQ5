@@ -7,8 +7,7 @@ import pandas as pd
 
 from .bars import check_tick
 from .features import feature_row
-
-from .levels import Level, SHAPES
+from .levels import SHAPES, Level
 from .story import Story
 
 STORY = "MSNR_STORYLINE"
