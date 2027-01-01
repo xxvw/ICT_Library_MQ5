@@ -17,3 +17,13 @@ class LabelTests(unittest.TestCase):
         self.assertEqual(y.label_up.tolist(), [1, 0, 0])
         self.assertEqual(list(y.index), list(times[:-2]))
         self.assertEqual(y.target_at.tolist(), list(times[2:]))
+
+    def test_gap(self):
+        times = pd.to_datetime(["2026-01-09", "2026-01-12"])
+        series = pd.Series([5, 6], index=times)
+        target = forward_labels(series, 1, 1, 2)
+        self.assertEqual(target.target_at.iloc[0], times[1])
+        self.assertEqual(target.label_up.iloc[0], 0)
+        for horizon, ticks in [(0, 1), (1, 0), (2, 1), (True, 2)]:
+            with self.assertRaises(ValueError):
+                forward_labels(series, 1, horizon, ticks)
