@@ -7,6 +7,7 @@ from collections import Counter
 import pandas as pd
 
 from .levels import Level, SHAPES
+from .story import Story
 
 
 def level_counts(levels: list[Level]) -> dict[str, float]:
@@ -50,4 +51,19 @@ def zone_features(
         "retested": int(bool(level and level.state.endswith("_RETEST"))),
         "distance_ticks": distance(level, close) / tick if level else 0,
         "width_ticks": (level.upper - level.lower) / tick if level else 0,
+    }
+
+
+def story_features(
+    story: Story | None, ready: bool, at: pd.Timestamp, close: float, tick: float
+) -> dict[str, float]:
+    confirmed = bool(story and story.confirmed is not None)
+    return {
+        "story_ready": int(ready),
+        "story_direction": story.parent.side if story else 0,
+        "story_pending": int(bool(story and not confirmed)),
+        "story_confirmed": int(confirmed),
+        "story_new_break": int(bool(story and story.confirmed == at)),
+        "story_age_minutes": (at - story.rejected).total_seconds() / 60 if story else 0,
+        "story_distance_ticks": distance(story.parent, close) / tick if story else 0,
     }
