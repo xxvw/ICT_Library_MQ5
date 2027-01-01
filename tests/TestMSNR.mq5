@@ -112,5 +112,11 @@ void OnStart()
               "story references primary A");
    TestAssert(story.confirmedAt == rates[2].time && story.updatedAt == snapshot.asOf,
               "rejection and later breakout have distinct timestamps");
+   string storyID = story.id;
+   ArrayResize(rates,2);
+   snapshot.asOf = rates[1].time+60;
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   TestAssert(snapshot.Latest(MSNR_STORYLINE,story) && story.state == "PENDING" &&
+              story.id == storyID && story.secondaryId == "","prefix remains pending under same ID");
    TestFinish();
   }
