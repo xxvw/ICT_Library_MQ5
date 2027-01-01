@@ -6,7 +6,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from common.msnr.bars import MSNRConfig, closed_at
+from common.msnr.bars import MSNRConfig, closed_at, normalize
 
 
 class BarTests(unittest.TestCase):
@@ -32,3 +32,19 @@ class BarTests(unittest.TestCase):
             MSNRConfig("H1", 0.01, max_zone_age=0)
         with self.assertRaises(ValueError):
             MSNRConfig("H1", 0.01, max_records_per_concept=100001)
+
+    def test_invalid_clocks(self):
+        data = pd.DataFrame(
+            dict(
+                datetime=pd.date_range("2026", periods=2, freq="min"),
+                open=3,
+                high=3,
+                low=2,
+                close=2,
+            )
+        )
+        with self.assertRaisesRegex(ValueError, "Overlapping"):
+            normalize(data, "M5")
+        data["datetime"] = data.datetime.dt.tz_localize("UTC")
+        with self.assertRaisesRegex(ValueError, "broker"):
+            normalize(data, "M1")
