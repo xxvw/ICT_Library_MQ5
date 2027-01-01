@@ -21,6 +21,10 @@ venv/
 .venv/
 env/
 
+# Local model outputs
+*.msnr.json
+/Files/models/
+
 # ONNX models (users should train their own)
 *.onnx
 *.pkl
