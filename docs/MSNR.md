@@ -53,3 +53,41 @@ The primary timeframe plays the lower role. The detector publishes at most one c
 For example, an H4 V at 100 first touched by a wick with a body above 100 closes at 12:00. The story is pending. If the latest intact M15 A is 105 and the tick is 0.01, an M15 candle opening at 12:00 and closing at 105.01 confirms at 12:15. An M15 close at 12:00 cannot confirm that rejection.
 
 The higher level and primary pivot use `maxZoneAge` in their respective candles. The rejection close must lie within the supplied primary history, including warmup. The manager checks a synchronized higher series and discards the forming bar. At least three closed higher bars are required. Missing history leaves Storyline `NOT_READY` while primary levels can be `READY`. A ready module with no record has no current story.
+
+## MQL5 integration
+
+```cpp
+#include <SMC/SmcManager.mqh>
+
+CSmcManager smc;
+
+int OnInit()
+{
+   SmcConfig config;
+   config.SetDefaults();
+   config.msnrHigherTimeframe = PERIOD_H4;
+   return smc.Init(_Symbol, PERIOD_M15, config) ? INIT_SUCCEEDED : INIT_FAILED;
+}
+
+void OnTick()
+{
+   static datetime lastBar = 0;
+   datetime bar = iTime(_Symbol, PERIOD_M15, 1);
+   if(bar <= 0 || bar == lastBar) return;
+   smc.Update();
+   SmcSnapshot snapshot;
+   if(!smc.GetSnapshot(snapshot) || snapshot.status == SMC_STATUS_ERROR ||
+      !snapshot.IsReady(MSNR_STORYLINE)) return;
+   lastBar = bar;
+   SmcRecord story;
+   if(snapshot.Latest(MSNR_STORYLINE, story) && story.state == "CONFIRMED" &&
+      story.updatedAt == snapshot.asOf)
+      Print(story.id, " ", SmcDirectionName(story.direction));
+}
+
+void OnDeinit(const int reason) { smc.Clean(); }
+```
+
+For primary levels alone set `config.enableMSNR = true` and leave `msnrHigherTimeframe` at its default. After an update, `smc.GetLatest(MSNR_V, level)` retrieves one ready result without copying the snapshot.
+
+For deterministic replay include `<SMC/Core/IctEngine.mqh>`. `SmcEvaluateWithHigher` accepts the arguments of `SmcEvaluateICT` with a chronological higher rates array inserted after `companion`. Supply primary closed bars including warmup and synchronized higher history through the same watermark. Later higher candles are ignored. The original entry point supplies no higher history. See the [synthetic M5 and M1 fixture](../tests/TestMSNR.mq5) for a complete call.
