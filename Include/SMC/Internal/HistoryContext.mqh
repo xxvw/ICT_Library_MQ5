@@ -63,7 +63,7 @@ bool SmcAcquireHistory(const string symbol,const ENUM_TIMEFRAMES timeframe,
                        const SmcConfig &config,SmcHistoryContext &context)
   {
    context.Reset();
-   int requested = config.lookbackBars+MathMax(config.WarmupBars(),23)+1;
+   int requested = config.EvaluationBars()+1;
    if(config.enablePO3)
       requested = MathMax(requested,(int)MathCeil(172800.0/PeriodSeconds(timeframe))+config.WarmupBars()+1);
    ArraySetAsSeries(context.shared,false);
