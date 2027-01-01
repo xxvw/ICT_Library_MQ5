@@ -91,3 +91,7 @@ def feature_row(
             row[f"{name}_{key}"] = value
     row.update(story_features(story, story_ready, at, close, tick))
     return row
+
+
+# Derive the feature order from the same encoder used by both input paths.
+FEATURE_COLUMNS = tuple(feature_row(pd.Timestamp(0), 0.0, 1.0, [], None, False))
