@@ -28,23 +28,6 @@ bool SmcIsDisplacement(const MqlRates &rates[], const int index,
           body / range + 1e-8 >= config.displacementBodyFraction;
   }
 
-// Call only once the entire right-hand confirmation window has closed.
-// Equal highs/lows do not create a swing.
-bool SmcIsStrictSwing(const MqlRates &rates[], const int pivot,
-                      const int strength, const bool highSide)
-  {
-   if(strength < 1 || pivot < strength || pivot + strength >= ArraySize(rates))
-      return false;
-   for(int offset = 1; offset <= strength; offset++)
-     {
-      if(highSide && (rates[pivot].high <= rates[pivot-offset].high ||
-                     rates[pivot].high <= rates[pivot+offset].high)) return false;
-      if(!highSide && (rates[pivot].low >= rates[pivot-offset].low ||
-                      rates[pivot].low >= rates[pivot+offset].low)) return false;
-     }
-   return true;
-  }
-
 // Each pure evaluation replaces only its own concept; unrelated results stay.
 void SmcClearPatternRecords(SmcSnapshot &snapshot, const ENUM_SMC_CONCEPT concept)
   {

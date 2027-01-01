@@ -17,4 +17,21 @@ bool SmcValidBars(const MqlRates &rates[])
    return true;
   }
 
+// Call only once the entire right-hand confirmation window has closed.
+// Equal highs/lows do not create a swing.
+bool SmcIsStrictSwing(const MqlRates &rates[], const int pivot,
+                      const int strength, const bool highSide)
+  {
+   if(strength < 1 || pivot < strength || pivot + strength >= ArraySize(rates))
+      return false;
+   for(int offset = 1; offset <= strength; offset++)
+     {
+      if(highSide && (rates[pivot].high <= rates[pivot-offset].high ||
+                     rates[pivot].high <= rates[pivot+offset].high)) return false;
+      if(!highSide && (rates[pivot].low >= rates[pivot-offset].low ||
+                      rates[pivot].low >= rates[pivot+offset].low)) return false;
+     }
+   return true;
+  }
+
 #endif
