@@ -2,6 +2,7 @@
 #ifndef __SMC_FVG_REPLAY_MQH__
 #define __SMC_FVG_REPLAY_MQH__
 
+#include "../Core/ClosedBars.mqh"
 #include "../Core/SmcSnapshot.mqh"
 
 struct SmcFvgSource
@@ -38,18 +39,10 @@ bool SmcValidateImbalanceInput(const MqlRates &rates[],const SmcConfig &config,
       reason = "Imbalance replay requires chronological bars";
       return false;
      }
-   for(int i=0;i<ArraySize(rates);i++)
+   if(!SmcValidBars(rates))
      {
-      if(rates[i].time <= 0 || (i > 0 && rates[i].time <= rates[i-1].time) ||
-         !MathIsValidNumber(rates[i].open) || !MathIsValidNumber(rates[i].high) ||
-         !MathIsValidNumber(rates[i].low) || !MathIsValidNumber(rates[i].close) ||
-         rates[i].high < rates[i].low || rates[i].open < rates[i].low ||
-         rates[i].open > rates[i].high || rates[i].close < rates[i].low ||
-         rates[i].close > rates[i].high)
-        {
-         reason = "Imbalance replay received invalid OHLC or unordered timestamps";
-         return false;
-        }
+      reason = "Imbalance replay received invalid OHLC or unordered timestamps";
+      return false;
      }
    reason = "";
    return true;
