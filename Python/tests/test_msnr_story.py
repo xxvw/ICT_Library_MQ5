@@ -55,3 +55,8 @@ class StoryTests(unittest.TestCase):
             t.higher_close(bar)
         self.assertEqual(len(t.stories), 2)
         self.assertIsNone(t.current())
+
+    def test_invalidation(self):
+        t = bullish()
+        t.higher_close(candle(15, 103, 98, 97, 103))
+        self.assertIsNone(t.current())
