@@ -140,6 +140,10 @@ void OnStart()
    SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
    TestAssert(snapshot.IsReady(MSNR_STORYLINE) && !snapshot.Latest(MSNR_STORYLINE,story),
               "closed higher break removes the current story");
+   higher[3].high = 104;
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   TestAssert(snapshot.Latest(MSNR_STORYLINE,story) && story.direction == -1 && story.id != storyID,
+              "new higher resistance rejection replaces the invalidated bullish story");
    MSNRBar(higher[2],10,104,100,99,106);
    snapshot.asOf = rates[3].time+60;
    SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
