@@ -33,6 +33,10 @@ const CONCEPTS: &[&str] = &[
     "WEEKLY_GAP",
     "SMT",
     "PO3",
+    "MSNR_A",
+    "MSNR_V",
+    "MSNR_GAP",
+    "MSNR_STORYLINE",
 ];
 
 fn object<'a>(value: &'a Value, path: &str) -> Result<&'a Object> {
