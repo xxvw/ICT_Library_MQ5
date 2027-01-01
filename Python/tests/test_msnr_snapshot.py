@@ -72,3 +72,19 @@ class SnapshotTests(unittest.TestCase):
         data["records"][0].update(concept="MSNR_STORYLINE", state="PENDING")
         with self.assertRaisesRegex(ValueError, "Storyline"):
             snapshot_features(data, close=102, tick_size=0.01)
+
+    def test_pending(self):
+        data = snapshot()
+        data["modules"].append(
+            dict(concept="MSNR_STORYLINE", status="READY", as_of=data["as_of"])
+        )
+        data["records"][0].update(
+            concept="MSNR_STORYLINE",
+            state="PENDING",
+            reference_price=101,
+            comparison_price=102,
+        )
+        row = snapshot_features(data, close=102, tick_size=0.01)
+        self.assertEqual(row.story_pending, 1)
+        self.assertEqual(row.story_target_ticks, 0)
+        self.assertEqual(row.story_break_ticks, 0)
