@@ -10,6 +10,7 @@
 #include "../ICT/BalancedPriceRange.mqh"
 #include "../ICT/SMTDivergence.mqh"
 #include "../ICT/SessionRanges.mqh"
+#include "../ICT/MSNR.mqh"
 #include "../ICT/PowerOfThree.mqh"
 
 bool SmcConceptEnabled(const ENUM_SMC_CONCEPT concept,const SmcConfig &config)
@@ -105,6 +106,7 @@ bool SmcKeepHistoricalRecord(const SmcRecord &record)
    // zones and gaps remain useful even when formed during the warmup period.
    if(record.concept >= ICT_PREVIOUS_DAY_HIGH && record.concept <= ICT_SESSION_LOW)
       return true;
+   if(SmcIsMSNR(record.concept)) return record.active;
    return record.active && (record.concept == ICT_ORDER_BLOCK || record.concept == ICT_FVG ||
           record.concept == ICT_BREAKER || record.concept == ICT_IFVG || record.concept == ICT_BPR ||
           record.concept == ICT_DAILY_GAP || record.concept == ICT_WEEKLY_GAP);
@@ -208,8 +210,9 @@ bool SmcEvaluateICT(const MqlRates &rates[],const MqlRates &daily[],const MqlRat
    SmcDetectCalendar(rates,daily,weekly,minutes,config,symbol,timeframe,tick,snapshot,coverageStart,coverageEnd);
    SmcDetectSMT(rates,companion,config,symbol,timeframe,tick,companionTick,snapshot);
    SmcDetectPO3(rates,minutes,config,symbol,timeframe,tick,snapshot,coverageStart,coverageEnd);
-   for(int i = MSNR_A; i <= MSNR_STORYLINE; i++)
-      SmcSetModuleStatus(snapshot,(ENUM_SMC_CONCEPT)i,SMC_STATUS_DISABLED,0,false,"Disabled by configuration");
+   SmcDetectMSNRLevels(rates,snapshot,tick);
+   SmcSetModuleStatus(snapshot,MSNR_STORYLINE,config.HasStoryline() ? SMC_STATUS_NOT_READY : SMC_STATUS_DISABLED,
+                      0,false,config.HasStoryline() ? "Higher timeframe history required" : "Disabled by configuration");
    SmcFinalizeSnapshot(snapshot,rates);
    return snapshot.status == SMC_STATUS_READY;
   }
