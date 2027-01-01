@@ -156,5 +156,10 @@ void OnStart()
    SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
    TestAssert(snapshot.Latest(MSNR_STORYLINE,story) && story.state == "CONFIRMED" &&
               story.direction == -1 && story.lower == 110,"higher A plus lower V break is bearish");
+   higher[1].time = higher[0].time;
+   SmcDetectMSNRStoryline(rates,higher,snapshot,0.01);
+   int index = snapshot.ModuleIndex(MSNR_STORYLINE);
+   TestAssert(index >= 0 && snapshot.modules[index].status == SMC_STATUS_ERROR &&
+              !snapshot.Latest(MSNR_STORYLINE,story),"unordered history removes prior confirmation");
    TestFinish();
   }
