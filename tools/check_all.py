@@ -27,6 +27,10 @@ FAST_CHECKS = [
 ]
 PROFILES = {
     "fast": FAST_CHECKS,
+    "code": [
+        *FAST_CHECKS,
+        ("readers", [sys.executable, "tools/check_examples.py"]),
+    ],
     "full": [
         *FAST_CHECKS,
         ("mql5-compile", [sys.executable, "tools/check_mql5_compile.py"]),
