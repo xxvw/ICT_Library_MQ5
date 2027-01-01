@@ -195,6 +195,9 @@ struct SmcConfig
       return zoneDependency > pivotDependency ? zoneDependency : pivotDependency;
      }
 
+   // Legacy probability baselines need at least 23 extra candles.
+   int EvaluationBars() const { return lookbackBars + MathMax(WarmupBars(),23); }
+
    bool Validate(string &reason) const
      {
       reason = "";
