@@ -14,7 +14,14 @@
   `python tools/publish_validation.py --pr NUMBER` only after the tested commit is pushed.
 - Fetch the latest `main`, update the branch, and rerun checks if the base changes.
   Do not copy a success status or validation report to another commit.
-- Keep a status report explicit about which checks ran. Static MQL5 checks are not
-  a replacement for MetaEditor compilation or detector runtime tests.
+- Use the default `code` profile for routine validation and PRs. Never start
+  MetaEditor or MT5 on the user's desktop automatically. Do not launch them
+  through Wine, even briefly, because they can steal focus and mouse input.
+- Keep MT5 execution separate. Use `python tools/check_all.py --profile full`
+  on a dedicated test machine or isolated desktop only when explicitly requested.
+  Ask before starting a visible terminal on the user's desktop.
+- Report the actual profile and checks run. The `code` profile includes static
+  MQL5 checks and shared-fixture reader tests. It provides no evidence of
+  MetaEditor compilation or MT5 detector execution.
 - Keep English documentation authoritative and update translated README links.
 - Never commit generated models, credentials, terminal data, or validation logs.
