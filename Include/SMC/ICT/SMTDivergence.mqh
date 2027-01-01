@@ -7,11 +7,7 @@
 
 void SmcClearSMT(SmcSnapshot &snapshot)
   {
-   int write = 0;
-   for(int i = 0; i < ArraySize(snapshot.records); i++)
-      if(snapshot.records[i].concept != ICT_SMT)
-         snapshot.records[write++] = snapshot.records[i];
-   ArrayResize(snapshot.records, write);
+   SmcClearPatternRecords(snapshot, ICT_SMT);
   }
 
 bool SmcSMTStrictSwing(const MqlRates &rates[], const int pivot,
