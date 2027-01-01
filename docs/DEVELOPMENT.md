@@ -2,7 +2,9 @@
 
 [Documentation](README.md) · [Contributing](../CONTRIBUTING.md)
 
-All work uses a feature branch and a PR targeting `main`. Keep each commit and PR focused on one purpose, small enough to review and reverse independently. The shared pre-push hook rejects direct pushes to `main`; repository protection also requires a PR, an up-to-date base, and `local/validation`. Use squash merge after reviewing the entire diff and resolving findings. The initial approval-count setting is zero; review is still part of the workflow.
+All work uses a feature branch and a PR targeting `main`. Keep each commit and PR focused on one purpose, small enough to review and reverse independently. The shared pre-push hook rejects direct pushes to `main`. Repository protection requires a PR, an up-to-date base, and `local/validation`.
+
+Review the entire diff and resolve findings even when the required approval count is zero. After local validation passes, use [**Rebase and merge**](../CONTRIBUTING.md#merge-into-main) to preserve each commit on `main`.
 
 ## Prepare the tools
 

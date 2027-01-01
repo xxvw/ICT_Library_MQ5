@@ -93,7 +93,7 @@ The [data contract](docs/DATA_CONTRACT.md) and [JSON Schema](schemas/snapshot.sc
 - [Local validation and development](docs/DEVELOPMENT.md).
 - [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [security reporting](SECURITY.md), and [changes](CHANGELOG.md).
 
-All changes go through small PRs to `main`, with local validation before squash merge. Commit one completed unit, validate it, and push it before starting another. CI runs locally; GitHub hosted and self-hosted runners are not required.
+All changes go through small PRs to `main`. After local validation, use **Rebase and merge** to preserve individual commits. Commit one completed unit, validate it, and push it before starting another. CI runs locally; GitHub hosted and self-hosted runners are not required.
 
 ```sh
 python -m pip install -r requirements-dev.txt

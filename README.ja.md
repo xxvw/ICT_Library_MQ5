@@ -93,7 +93,7 @@ void OnDeinit(const int reason) { smc.Clean(); }
 - [ローカル検証と開発手順（英語）](docs/DEVELOPMENT.md)。
 - [貢献ガイド](CONTRIBUTING.md)、[行動規範](CODE_OF_CONDUCT.md)、[セキュリティ報告](SECURITY.md)、[変更履歴](CHANGELOG.md)。
 
-変更は小さなPRで`main`へ反映し、ローカル検証後にsquash mergeします。一つの目的の変更をcommit・検証・pushしてから、次の変更に進みます。CIはローカルで実行し、GitHub hosted/self-hosted runnerは不要です。
+変更は小さなPRに分けます。ローカル検証後に **Rebase and merge** で `main` に取り込み、個別のコミットを残します。一つの目的ごとに変更をコミットし、検証とプッシュを済ませてから次の変更に進みます。CIはローカルで実行するため、GitHubホステッドランナーやセルフホステッドランナーは不要です。
 
 ```sh
 python -m pip install -r requirements-dev.txt

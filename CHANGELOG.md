@@ -14,7 +14,7 @@ Changes are recorded here before they are released. Entries describe completed w
 - Runnable JSON-reader examples in Python, TypeScript, C#, Go, Java, and Rust, with common filtering and output behavior.
 - English documentation for installation, detection rules, snapshot access, data exchange, and local development; Japanese, Simplified Chinese, and Spanish README translations.
 - Local commit validation covering Python, MQL5 static checks, MetaEditor compilation, detector runtime tests, language examples, and documentation links.
-- Shared Git hooks, commit-bound `local/validation` status publication, and contribution rules for small commits, frequent pushes, PR review, and squash merges into protected `main`.
+- Shared Git hooks, commit-bound `local/validation` status publication, and contribution rules for small commits, frequent pushes, PR review, and **Rebase and merge** into protected `main`.
 - Contributor conduct guidance, a private security reporting policy, and bug and feature request forms with reproducible environment and data requirements.
 
 ### Changed
