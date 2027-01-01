@@ -107,3 +107,15 @@ class LevelTests(unittest.TestCase):
         self.assertEqual(book.levels[0].state, "TESTED")
         book.update(bar(3, 100, 100), 3, None)
         self.assertEqual(book.levels, [])
+
+    def test_cap(self):
+        book = LevelBook(MSNRConfig("M1", 0.01, max_records_per_concept=1))
+        bars = [
+            bar(i, a, b)
+            for i, (a, b) in enumerate([(90, 95), (95, 91), (91, 100), (100, 92)])
+        ]
+        for i, b in enumerate(bars[1:], 1):
+            book.update(b, i, pair(bars[i - 1], b, i))
+        self.assertEqual(
+            [(x.concept, x.index) for x in book.levels], [("MSNR_V", 2), ("MSNR_A", 3)]
+        )
