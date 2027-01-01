@@ -151,3 +151,18 @@ class CommandTests(unittest.TestCase):
             {"M1.csv", "M5.csv", "demo.msnr.json", "holdout.csv"},
         )
         self.invoke("demo", "--output-dir", dest, success=False)
+
+    def test_output_collision(self):
+        err = self.invoke(
+            "train",
+            *self.bars,
+            "--symbol",
+            "DEMO",
+            "--model",
+            self.model,
+            "--predictions",
+            self.model,
+            success=False,
+        )
+        self.assertIn("distinct", err)
+        self.assertFalse(self.model.exists())
