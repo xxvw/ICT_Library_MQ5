@@ -23,3 +23,15 @@ features.to_csv("msnr_features.csv")
 For levels alone call `build_features(primary, MSNRConfig("M15", 0.00001))`. Both inputs use `datetime` for the broker opening time and numeric `open`, `high`, `low`, `close` columns. Use completed candles from the same symbol and broker. The loader sorts the rows. Duplicate times, overlapping bars and timezone-aware datetimes are rejected. Gaps are allowed.
 
 Each row is indexed by the primary **close** (`as_of`), starting with the second bar. Higher candles enter the calculation at their own close. A rejection at 12:00 can first be confirmed by a lower bar opening at or after 12:00. Use enough overlapping history for warmup. The defaults retain levels through 200 bars with a cap of 100 per shape. Set `max_zone_age` and `max_records_per_concept` to match your EA.
+
+## The 41 feature columns
+
+| Group | Interpretation |
+| --- | --- |
+| 11 counts | Three shapes, two current roles and six lifecycle states. Each group counts the same visible levels. |
+| 10 per side | For the nearest support and resistance, age and time since update in broker minutes, A/V/GAP indicators, freshness, flip and retest flags, distance and width in ticks. |
+| 10 Storyline fields | Readiness, direction, pending, confirmed, new break, age, zone distance, breakout size, displacement from the broken target and minutes since the break. |
+
+Distances use the close minus the nearest zone edge, with zero inside a zone. Equal distances prefer the newer formation. Use `support_count` and `resistance_count` to distinguish missing sides from zero distance.
+
+`story_ready` is zero when disabled or warming up. With ready history, direction is +1 for bullish, −1 for bearish and zero for no story. A pending direction records the higher rejection. Check `story_confirmed` for the lower break or `story_new_break` for just the confirming candle. Break measurements are zero until confirmation. `story_break_ticks` is positive in the breakout direction. `story_target_ticks` is the current close minus the broken edge in ticks.
