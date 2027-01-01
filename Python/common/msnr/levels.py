@@ -33,3 +33,12 @@ def pair(first: Bar, second: Bar, index: int) -> Level | None:
         concept = "MSNR_V" if up else "MSNR_A"
     lower, upper = sorted((first.close, second.open))
     return Level(concept, 1 if up else -1, lower, upper, second.end, second.end, index)
+
+
+def broken(level: Level, close: float, tick: float) -> bool:
+    distance = level.lower - close if level.side > 0 else close - level.upper
+    return distance + tick * 1e-8 >= tick
+
+
+def touches(level: Level, bar: Bar) -> bool:
+    return bar.low <= level.upper and bar.high >= level.lower
