@@ -44,6 +44,8 @@ bool ManagerSameConfig(const SmcConfig &a,const SmcConfig &b)
       a.enableDraw!=b.enableDraw ||
       a.enableCalendar!=b.enableCalendar ||
       a.enableSMT!=b.enableSMT ||
+      a.enableMSNR!=b.enableMSNR ||
+      a.msnrHigherTimeframe!=b.msnrHigherTimeframe ||
       a.enablePO3!=b.enablePO3 ||
       a.enableDisplacement!=b.enableDisplacement ||
       a.enableMSS!=b.enableMSS ||
