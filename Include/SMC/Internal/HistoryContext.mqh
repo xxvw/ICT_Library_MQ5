@@ -11,6 +11,7 @@ struct SmcHistoryContext
    MqlRates daily[];     // Calendar arrays may include the current period open.
    MqlRates weekly[];
    MqlRates minutes[];
+   MqlRates higher[];    // Optional closed MSNR candles.
    MqlRates companion[];
    datetime asOf;
    datetime minuteStart;
@@ -28,6 +29,7 @@ struct SmcHistoryContext
       ArrayFree(daily); ArraySetAsSeries(daily,false);
       ArrayFree(weekly); ArraySetAsSeries(weekly,false);
       ArrayFree(minutes); ArraySetAsSeries(minutes,false);
+      ArrayFree(higher); ArraySetAsSeries(higher,false);
       ArrayFree(companion); ArraySetAsSeries(companion,false);
       asOf = 0;
       minuteStart = 0;
@@ -55,6 +57,24 @@ bool SmcCopySynchronized(const string symbol,const ENUM_TIMEFRAMES timeframe,
       return false;
      }
    return true;
+  }
+
+// Request a current sentinel to detect stale or racing series. It is
+// removed before replay even when the primary and higher closes coincide.
+bool SmcCopyMSNRHistory(const string symbol,const SmcConfig &config,
+                        const datetime asOf,MqlRates &higher[])
+  {
+   ENUM_TIMEFRAMES tf = config.msnrHigherTimeframe;
+   ArraySetAsSeries(higher,false);
+   int count = CopyRates(symbol,tf,0,config.maxZoneAge+3,higher);
+   if(count < 4 || !SeriesInfoInteger(symbol,tf,SERIES_SYNCHRONIZED) ||
+      higher[count-1].time > asOf || SmcBarClosedAt(higher[count-1].time,tf) <= asOf ||
+      SmcBarClosedAt(higher[count-2].time,tf) > asOf)
+     {
+      ArrayResize(higher,0);
+      return false;
+     }
+   return ArrayResize(higher,count-1) == count-1;
   }
 
 // A false result means primary acquisition failed. Optional history failures
@@ -85,6 +105,7 @@ bool SmcAcquireHistory(const string symbol,const ENUM_TIMEFRAMES timeframe,
       SmcCopySynchronized(symbol,PERIOD_D1,context.minuteStart-14*86400,context.asOf,context.daily);
       SmcCopySynchronized(symbol,PERIOD_W1,context.minuteStart-14*86400,context.asOf,context.weekly);
      }
+   if(config.HasStoryline()) SmcCopyMSNRHistory(symbol,config,context.asOf,context.higher);
    context.tick = SymbolInfoDouble(symbol,SYMBOL_TRADE_TICK_SIZE);
    context.point = SymbolInfoDouble(symbol,SYMBOL_POINT);
    context.digits = (int)SymbolInfoInteger(symbol,SYMBOL_DIGITS);
