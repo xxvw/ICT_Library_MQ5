@@ -32,5 +32,8 @@ void OnStart()
    MSNRBar(bar,2,103,105,102,105);
    SmcAdvanceMSNR(level,bar,bar.time+60,0.01);
    TestAssert(level.state == "TESTED" && level.direction == -1,"exact close is contact only");
+   MSNRBar(bar,3,104,105.005,103,106);
+   SmcAdvanceMSNR(level,bar,bar.time+60,0.01);
+   TestAssert(level.state == "TESTED" && level.updatedAt == bar.time,"sub-tick move keeps first touch");
    TestFinish();
   }
