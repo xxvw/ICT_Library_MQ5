@@ -55,5 +55,10 @@ void OnStart()
    TestAssert(level.lower == 101 && level.upper == 102,"unequal junction preserves both prices");
    TestAssert(!SmcMSNRBreak(level,101.5,0.01) && SmcMSNRBreak(level,100.99,0.01),
               "support break must clear the far edge");
+   TestAssert(SmcMSNRLevel(up,bar,"TEST",PERIOD_M1,level) &&
+              level.concept == MSNR_GAP && level.direction == 1,"bullish GAP");
+   MSNRBar(bar,2,101,99,98,102);
+   TestAssert(SmcMSNRLevel(down,bar,"TEST",PERIOD_M1,level) &&
+              level.concept == MSNR_GAP && level.direction == -1,"bearish GAP without a price jump");
    TestFinish();
   }
