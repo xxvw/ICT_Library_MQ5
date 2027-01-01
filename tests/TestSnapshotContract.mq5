@@ -38,6 +38,16 @@ void TestConfigContract()
    config.lookbackBars = 2000;
    TestEqual(config.WarmupBars(), 2033, "long lookback extends prior pivot horizon");
    config.Init();
+   TestAssert(!config.IsMSNREnabled(), "MSNR defaults off");
+   config.enableMSNR = true;
+   TestAssert(config.IsMSNREnabled() && !config.HasStoryline(), "single timeframe levels");
+   config.Init();
+   config.msnrHigherTimeframe = PERIOD_H4;
+   TestAssert(config.IsMSNREnabled() && config.HasStoryline(), "explicit higher timeframe enables both");
+   TestAssert(config.ValidateTimeframes(PERIOD_H1,error), "H4 above H1");
+   TestAssert(!config.ValidateTimeframes(PERIOD_H4,error), "equal timeframes rejected");
+   TestAssert(!config.ValidateTimeframes(PERIOD_D1,error), "inverted timeframes rejected");
+   config.Init();
    TestAssert(!config.IsSMTEnabled(), "SMT disabled without symbol");
    config.smtSymbol = "GBPUSD";
    TestAssert(config.IsSMTEnabled(), "comparison symbol enables SMT");
