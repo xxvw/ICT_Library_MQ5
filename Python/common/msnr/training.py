@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 import pandas as pd
 
 from .bars import MSNRConfig
+from .dataset import make_dataset, split_dataset
 from .features import FEATURE_COLUMNS
 from .model import MSNRModel
 
@@ -47,3 +50,30 @@ def _metrics(rows: pd.DataFrame, holdout: pd.DataFrame, predictions: pd.Series) 
         "brier": float(np.mean((predictions - actual) ** 2)),
         "baseline_brier": float(np.mean((baseline - actual) ** 2)),
     }
+
+
+@dataclass
+class TrainingResult:
+    model: MSNRModel
+    metrics: dict
+    predictions: pd.DataFrame
+
+
+def train(
+    bars: pd.DataFrame,
+    config: MSNRConfig,
+    higher: pd.DataFrame | None = None,
+    *,
+    symbol: str,
+    horizon: int = 4,
+    min_ticks: int = 1,
+    test_fraction: float = 0.2,
+) -> TrainingResult:
+    """Fit on the earlier partition only and evaluate once on the holdout."""
+    data = make_dataset(bars, config, higher, horizon=horizon, min_ticks=min_ticks)
+    rows, holdout = split_dataset(data, test_fraction)
+    model = _fit(rows, config, symbol, horizon, min_ticks)
+    scores = model.predict_proba(holdout[list(FEATURE_COLUMNS)])
+    metrics = _metrics(rows, holdout, scores)
+    predictions = holdout[["target_at", "label_up"]].assign(p_up=scores)
+    return TrainingResult(model, metrics, predictions)

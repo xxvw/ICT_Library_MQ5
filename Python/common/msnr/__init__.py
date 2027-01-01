@@ -6,6 +6,7 @@ from .features import FEATURE_COLUMNS
 from .model import MSNRModel
 from .replay import build_features
 from .snapshot import snapshot_features
+from .training import train
 
 __all__ = [
     "FEATURE_COLUMNS",
@@ -15,4 +16,5 @@ __all__ = [
     "make_dataset",
     "snapshot_features",
     "split_dataset",
+    "train",
 ]
