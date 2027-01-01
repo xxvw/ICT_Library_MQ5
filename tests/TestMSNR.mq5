@@ -80,5 +80,9 @@ void OnStart()
    SmcDetectMSNRLevels(rates,snapshot,0.01);
    TestAssert(snapshot.Latest(MSNR_A,level) && level.state == "TESTED","age boundary included");
    TestAssert(snapshot.IsReady(MSNR_GAP) && ArraySize(snapshot.records) == 3,"one record per pair");
+   snapshot.config.maxZoneAge = 1;
+   SmcDetectMSNRLevels(rates,snapshot,0.01);
+   TestAssert(!snapshot.Latest(MSNR_A,level) && ArraySize(snapshot.records) == 2,
+              "older levels expire without duplicating retained records");
    TestFinish();
   }
