@@ -59,6 +59,13 @@ def story_features(
 ) -> dict[str, float]:
     confirmed = bool(story and story.confirmed is not None)
     return {
+        "story_break_ticks": (story.breakout - story.target) * story.parent.side / tick
+        if confirmed
+        else 0,
+        "story_target_ticks": (close - story.target) / tick if confirmed else 0,
+        "story_since_break_minutes": (at - story.confirmed).total_seconds() / 60
+        if confirmed
+        else 0,
         "story_ready": int(ready),
         "story_direction": story.parent.side if story else 0,
         "story_pending": int(bool(story and not confirmed)),
