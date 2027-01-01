@@ -88,3 +88,14 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(row.story_pending, 1)
         self.assertEqual(row.story_target_ticks, 0)
         self.assertEqual(row.story_break_ticks, 0)
+
+    def test_newest_tie(self):
+        data = snapshot()
+        latest = data["records"][0]
+        older = latest | dict(lower=104, upper=104, confirmed_at="2026-01-05T00:01:00")
+        for order in ([older, latest], [latest, older]):
+            data["records"] = order
+            actual = snapshot_features(data, close=102, tick_size=0.01)
+            self.assertEqual(actual.support_count, 2)
+            self.assertEqual(actual.support_distance_ticks, 200)
+            self.assertEqual(actual.support_age_minutes, 0)
