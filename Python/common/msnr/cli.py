@@ -13,6 +13,7 @@ from ..data_loader import DataLoader
 from .bars import MSNRConfig
 from .dataset import make_dataset
 from .replay import build_features
+from .training import train
 
 
 def add_bars(parser: argparse.ArgumentParser) -> None:
@@ -84,6 +85,25 @@ def export_table(args: argparse.Namespace) -> dict:
     return {"rows": len(frame), "output": str(args.output)}
 
 
+def fit_model(args: argparse.Namespace) -> dict:
+    inputs = read_bars(args, config_for(args))
+    result = train(
+        *inputs,
+        symbol=args.symbol,
+        horizon=args.horizon,
+        min_ticks=args.min_ticks,
+        test_fraction=args.test_fraction,
+    )
+    result.model.save(args.model)
+    return {
+        "model": str(args.model),
+        "symbol": args.symbol,
+        "horizon": args.horizon,
+        "min_ticks": args.min_ticks,
+        **result.metrics,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -100,6 +120,20 @@ def main(argv: list[str] | None = None) -> int:
     add_target(dataset)
     dataset.add_argument("--output", type=Path, required=True)
     dataset.set_defaults(run=export_table)
+    fit = commands.add_parser(
+        "train", help="Fit on past rows and evaluate on later closes"
+    )
+    add_bars(fit)
+    add_target(fit)
+    fit.add_argument("--symbol", required=True)
+    fit.add_argument("--test-fraction", type=float, default=0.2)
+    fit.add_argument(
+        "--model",
+        type=Path,
+        required=True,
+        help="New model path, e.g. data/eurusd.msnr.json",
+    )
+    fit.set_defaults(run=fit_model)
     args = parser.parse_args(argv)
     try:
         report = args.run(args)
