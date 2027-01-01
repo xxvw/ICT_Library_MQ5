@@ -1,4 +1,6 @@
 #property strict
+#include "SnapshotFixture.mqh"
+#include <SMC/Utils/SnapshotExporter.mqh>
 #include "TestHarness.mqh"
 #include <SMC/Core/IctEngine.mqh>
 
@@ -13,9 +15,54 @@ void MSNRBar(MqlRates &bar,const int minute,const double start,const double fini
    bar.high = high;
   }
 
+// Send an actual multi-timeframe replay to the schema and reader checks.
+void ExportMSNRFixture()
+  {
+   SmcConfig config;
+   config.SetDefaults();
+   config.msnrHigherTimeframe = PERIOD_M5;
+   config.enableCalendar = false;
+   config.enablePO3 = false;
+   config.enableDisplacement = false;
+   config.enableMSS = false;
+   config.enableBPR = false;
+   config.enableIFVG = false;
+   config.maxRecordsPerConcept = 1;
+   MqlRates primary[],higher[],empty[];
+   int n = config.lookbackBars+config.WarmupBars();
+   ArrayResize(primary,n);
+   for(int i = 0; i < n; i++) MSNRBar(primary[i],i-n+16,108,108,108,108);
+   MSNRBar(primary[n-12],4,108,100,99,109);
+   MSNRBar(primary[n-11],5,100,102,99,102);
+   for(int i = 6; i < 9; i++) MSNRBar(primary[n-16+i],i,102,102,102,102);
+   MSNRBar(primary[n-7],9,102,104,102,105);
+   MSNRBar(primary[n-6],10,104,103,103,106);
+   MSNRBar(primary[n-5],11,103,101,100,103);
+   MSNRBar(primary[n-4],12,101,102,101,102);
+   MSNRBar(primary[n-3],13,102,105,102,105);
+   MSNRBar(primary[n-2],14,105,103,102,105);
+   MSNRBar(primary[n-1],15,103,106,102,107);
+   ArrayResize(higher,3);
+   MSNRBar(higher[0],0,108,100,99,109);
+   MSNRBar(higher[1],5,100,104,99,105);
+   MSNRBar(higher[2],10,104,103,100,106);
+
+   SmcSnapshot snapshot;
+   TestAssert(SmcEvaluateWithHigher(primary,empty,empty,empty,empty,higher,config,
+                                   "TEST",PERIOD_M1,0.01,0.1,0.01,snapshot),"multi-timeframe replay ready");
+   SmcRecord story;
+   TestAssert(snapshot.Latest(MSNR_STORYLINE,story) && story.state == "CONFIRMED",
+              "per-concept limits preserve the confirmed story");
+   string json = CSmcSnapshotExporter::ToJSON(snapshot);
+   string filename = "SMC_Tests\\msnr-"+SMC_TestRunId+".json";
+   TestAssert(CSmcSnapshotExporter::Export(snapshot,filename),"export Storyline");
+   TestAssert(SaveDetectedSnapshotFixture(filename,json),"preserve exact MSNR bytes for readers");
+   TestAssert(FileDelete(filename,FILE_COMMON),"remove test export");
+  }
+
 void OnStart()
   {
-   TestBegin("MSNR");
+   TestBegin("snapshot_export");
    MqlRates up,down,bar;
    MSNRBar(up,0,100,105,98,108);
    MSNRBar(down,1,105,101,99,109);
@@ -165,5 +212,6 @@ void OnStart()
    int index = snapshot.ModuleIndex(MSNR_STORYLINE);
    TestAssert(index >= 0 && snapshot.modules[index].status == SMC_STATUS_ERROR &&
               !snapshot.Latest(MSNR_STORYLINE,story),"unordered history removes prior confirmation");
+   ExportMSNRFixture();
    TestFinish();
   }
