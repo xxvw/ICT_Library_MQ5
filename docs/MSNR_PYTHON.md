@@ -68,3 +68,19 @@ print(row.name, row["story_confirmed"])
 Replace `1.08235` with the actual primary close at the snapshot's `as_of`. The file contains pattern prices and omits OHLC history. A single snapshot yields one row. The three level modules must be ready at the same cutoff. A partial overall snapshot is usable when these modules are ready. Counts reflect any per-concept truncation. Compare replay and snapshot rows using the same symbol, interval, history window and settings.
 
 The full local check compares all 41 features on a fresh [M1/M5 MT5 fixture](../tests/TestMSNR.mq5). Separate tests cover pending and bearish cases, retests and unchanged earlier rows when future candles arrive.
+
+## Train on your CSVs
+
+Use the commands from the repository root. These examples assume you copied your two exported files into `data/` and renamed them. All output paths must be new. To use just primary levels, omit both higher options.
+
+```sh
+python Python/16_msnr.py features --csv data/EURUSD_M15.csv --timeframe M15 --tick-size 0.00001 --output data/levels.csv
+python Python/16_msnr.py dataset --csv data/EURUSD_M15.csv --timeframe M15 --higher-csv data/EURUSD_H4.csv --higher-timeframe H4 --tick-size 0.00001 --horizon 4 --min-ticks 5 --output data/labeled.csv
+python Python/16_msnr.py train --symbol EURUSD --csv data/EURUSD_M15.csv --timeframe M15 --higher-csv data/EURUSD_H4.csv --higher-timeframe H4 --tick-size 0.00001 --horizon 4 --min-ticks 5 --test-fraction 0.2 --model data/eurusd.msnr.json --predictions data/holdout.csv
+```
+
+- `features` exports the 41 inputs and their `as_of` timestamp. `dataset` adds `target_at` and `label_up` for your own training code. `train` works directly from the original OHLC files.
+- The example sets `label_up` to 1 if the close four observed primary bars later is at least five ticks above the current close. All other known outcomes are 0, including flat prices. Defaults are four bars and one tick. The target measures the endpoint. An intrabar high cannot trigger it.
+- Labeled rows omit the unknown tail and, for Storyline, early closes without three completed higher bars. Each label uses the original primary sequence. Gaps in observed time can lengthen the horizon.
+- The latest 20% of eligible rows form the default holdout. Training removes rows whose target lands on or after its first close. Only the earlier remaining rows fit the scaler and logistic regression. Both classes must occur in training. The saved model keeps this fit.
+- The JSON report includes sample counts and boundaries, positive rates, accuracy at 0.5 and mean squared probability error (`brier`). Compare with `baseline_brier`, which assigns the training positive rate to every evaluation row. Lower error is better. Keep a separate unseen period for final testing if you tune settings on these results.
