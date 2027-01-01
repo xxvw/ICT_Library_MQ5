@@ -23,5 +23,9 @@ void OnStart()
    TestAssert(SmcMSNRLevel(up,down,"TEST",PERIOD_M1,level),"A resistance detected");
    TestAssert(level.concept == MSNR_A && level.direction == -1,"A starts as resistance");
    TestAssert(level.lower == 105 && level.upper == 105,"A ignores both wick extremes");
+   TestAssert(level.sourceTime == up.time && level.confirmedAt == down.time+60,
+              "two closed candles required");
+   TestAssert(level.updatedAt == level.confirmedAt && level.state == "FRESH",
+              "formation does not count as a retest");
    TestFinish();
   }
