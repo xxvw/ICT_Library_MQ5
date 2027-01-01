@@ -127,9 +127,14 @@ void SmcDetectMSNRStoryline(const MqlRates &rates[],const MqlRates &higher[],
      }
    ENUM_TIMEFRAMES tf = snapshot.config.msnrHigherTimeframe;
    int count = 0;
-   while(count < ArraySize(higher) && SmcBarClosedAt(higher[count].time,tf) <= snapshot.asOf)
+   int total = ArraySize(higher);
+   while(count < total && SmcBarClosedAt(higher[count].time,tf) <= snapshot.asOf)
       count++;
-   if(!SmcValidBars(higher,count))
+   // Ignore future prices, but a forming candle must not hide older closed bars.
+   bool ordered = true;
+   for(int i = count+1; i < total; i++)
+      if(higher[i].time <= higher[i-1].time) { ordered = false; break; }
+   if(!ordered || !SmcValidBars(higher,count))
      {
       SmcSetModuleStatus(snapshot,MSNR_STORYLINE,SMC_STATUS_ERROR,0,false,"Invalid MSNR higher history");
       return;
