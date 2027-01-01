@@ -6,6 +6,8 @@ MT5でSmart Money Concepts（SMC）とInner Circle Trader（ICT）のパター�
 
 検出には確定足とブローカー時間を使用します。数値による判定条件は、このプロジェクトで定義した変更可能なルールです。[検出ルール（英語）](docs/ICT_RULES.md)を参照してください。翻訳に差異がある場合は英語版を正とします。
 
+[MSNR 2.0の使い方と判定条件（英語）](docs/MSNR.md)に沿って、出力EAで `InpEnableMSNR = true` にすると、A・V・GAPの鮮度、役割転換、再テストを取得できます。15分足で `InpMSNRHigher = PERIOD_H4` を指定すると、4時間足の反発と15分足での突破を組み合わせたStorylineも有効になります。初期設定ではどちらも無効です。
+
 ## 含まれる機能
 
 | 分野 | 機能 |
