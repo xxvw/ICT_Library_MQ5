@@ -112,4 +112,36 @@ bool SmcBuildMSNRStory(const MqlRates &rates[],const MqlRates &higher[],const in
    return true;
   }
 
+void SmcDetectMSNRStoryline(const MqlRates &rates[],const MqlRates &higher[],
+                            SmcSnapshot &snapshot,const double tick)
+  {
+   SmcClearPatternRecords(snapshot,MSNR_STORYLINE);
+   if(!snapshot.config.HasStoryline())
+     {
+      SmcSetModuleStatus(snapshot,MSNR_STORYLINE,SMC_STATUS_DISABLED,0,false,"Disabled by configuration");
+      return;
+     }
+   ENUM_TIMEFRAMES tf = snapshot.config.msnrHigherTimeframe;
+   int count = 0;
+   while(count < ArraySize(higher) && SmcBarClosedAt(higher[count].time,tf) <= snapshot.asOf)
+      count++;
+   if(!SmcValidBars(higher,count))
+     {
+      SmcSetModuleStatus(snapshot,MSNR_STORYLINE,SMC_STATUS_ERROR,0,false,"Invalid MSNR higher history");
+      return;
+     }
+   if(count < 3 || ArraySize(rates) < 2)
+     {
+      SmcSetModuleStatus(snapshot,MSNR_STORYLINE,SMC_STATUS_NOT_READY,0,false,"Insufficient MSNR history");
+      return;
+     }
+   SmcRecord story;
+   if(SmcBuildMSNRStory(rates,higher,count,snapshot,tick,story) && !SmcAppendRecord(snapshot,story))
+     {
+      SmcSetModuleStatus(snapshot,MSNR_STORYLINE,SMC_STATUS_ERROR,0,false,"Cannot store MSNR Storyline");
+      return;
+     }
+   SmcSetModuleStatus(snapshot,MSNR_STORYLINE,SMC_STATUS_READY,snapshot.asOf);
+  }
+
 #endif
