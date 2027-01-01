@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import json
+import sys
 from pathlib import Path
+
+import pandas as pd
 
 from ..data_loader import DataLoader
 from .bars import MSNRConfig
+from .replay import build_features
 
 
 def add_bars(parser: argparse.ArgumentParser) -> None:
@@ -49,3 +54,34 @@ def read_bars(args: argparse.Namespace, config: MSNRConfig):
         else None
     )
     return primary, config, higher
+
+
+def write_csv(frame: pd.DataFrame, output: Path):
+    output.parent.mkdir(parents=True, exist_ok=True)
+    frame.to_csv(output, mode="x", date_format="%Y-%m-%dT%H:%M:%S")
+
+
+def export_table(args: argparse.Namespace) -> dict:
+    inputs = read_bars(args, config_for(args))
+    frame = build_features(*inputs)
+    write_csv(frame, args.output)
+    return {"rows": len(frame), "output": str(args.output)}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    features = commands.add_parser(
+        "features", help="Export 41 MSNR features per broker close"
+    )
+    add_bars(features)
+    features.add_argument("--output", type=Path, required=True)
+    features.set_defaults(run=export_table)
+    args = parser.parse_args(argv)
+    try:
+        report = args.run(args)
+        print(json.dumps(report, allow_nan=False))
+        return 0
+    except (ValueError, OSError, ImportError, OverflowError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
