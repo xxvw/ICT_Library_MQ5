@@ -6,6 +6,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from common.msnr import FEATURE_COLUMNS, MSNRConfig, make_dataset
 from common.msnr.dataset import forward_labels
 
 
@@ -27,3 +28,27 @@ class LabelTests(unittest.TestCase):
         for horizon, ticks in [(0, 1), (1, 0), (2, 1), (True, 2)]:
             with self.assertRaises(ValueError):
                 forward_labels(series, 1, horizon, ticks)
+
+
+def sample(count=50):
+    prices = [100 + i % 5 for i in range(count + 1)]
+    return pd.DataFrame(
+        {
+            "datetime": pd.date_range("2026-01-05", periods=count, freq="min"),
+            "open": prices[:-1],
+            "high": 105,
+            "low": 99,
+            "close": prices[1:],
+        }
+    )
+
+
+class DatasetTests(unittest.TestCase):
+    def test_alignment(self):
+        raw = sample(9)
+        raw["future_close"] = raw.close.shift(-1)
+        data = make_dataset(raw.iloc[::-1], MSNRConfig("M1", 0.01), horizon=2)
+        self.assertEqual(data.index.tolist(), raw.datetime.iloc[2:8].tolist())
+        self.assertEqual(data.label_up.tolist(), [1, 0, 0, 1, 1, 1])
+        self.assertEqual(list(data), [*FEATURE_COLUMNS, "target_at", "label_up"])
+        self.assertEqual(len(FEATURE_COLUMNS), 41)
