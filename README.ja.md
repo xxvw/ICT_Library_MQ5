@@ -35,6 +35,18 @@ MT5でSmart Money Concepts（SMC）とInner Circle Trader（ICT）のパター�
 
 EURUSDの15分足の場合、既定の出力先は `Terminal/Common/Files/SMC_Export/EURUSD_M15.json` です。読み取りサンプルに `--concept MSNR_STORYLINE` を付けると、Storylineだけを表示できます。`PENDING` は4時間足で反発を検出した段階、`CONFIRMED` はその後の15分足の終値で対象の水平線を突破した段階です。
 
+### PythonでMSNRを学習する
+
+リポジトリ直下で次のコマンドを実行すると、MT5なしで試せます。デモでは1分足と5分足の合成データを生成し、41個の特徴量でロジスティック回帰を学習して、JSONモデルと評価期間の予測一覧を保存します。出力先には毎回新しいディレクトリを指定してください。
+
+```sh
+python -m pip install -r Python/requirements-msnr.txt
+python Python/16_msnr.py demo --output-dir data/msnr-demo
+python Python/16_msnr.py predict --model data/msnr-demo/demo.msnr.json --symbol DEMO --csv data/msnr-demo/M1.csv --higher-csv data/msnr-demo/M5.csv
+```
+
+初期設定の `p_up` は、4本後の終値が現在より1ティック以上高くなる推定確率です。実データでは `features` で特徴量、`dataset` で正解ラベル付きのCSVを作成できます。`train` には元の確定足CSVを、`predict` には確定足CSVまたはEAのJSONと同時刻の終値を渡します。[Python API・学習条件・時系列評価の手順（英語）](docs/MSNR_PYTHON.md) · [日本語の概要](docs/PYTHON_ML.md)
+
 ### 初期設定を使ったMQL5の例
 
 MQL5から利用する場合は、設定を初期化し、更新の成功とスナップショットの状態を確認します。
