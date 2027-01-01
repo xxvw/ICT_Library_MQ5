@@ -327,6 +327,12 @@ struct SmcSnapshot
       return -1;
      }
 
+   bool IsReady(const ENUM_SMC_CONCEPT concept) const
+     {
+      int i = ModuleIndex(concept);
+      return i >= 0 && modules[i].status == SMC_STATUS_READY;
+     }
+
    void Reset()
      {
       symbol = "";
