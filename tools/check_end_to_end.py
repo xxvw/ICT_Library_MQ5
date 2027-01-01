@@ -110,6 +110,10 @@ def check_readers(root: Path, snapshots: list[dict], report: dict) -> None:
         if hashlib.sha256(path.read_bytes()).hexdigest() != item["sha256"]:
             raise ValueError("Generated snapshot changed before reader validation.")
         snapshot = examples.load_snapshot(path, schema)
+        if Path(item["source"]).name == "TestMSNR.mq5":
+            replay = root / "Python/tests/test_msnr_replay.py"
+            subprocess.run([sys.executable, str(replay), str(path)], cwd=root,
+                           check=True, timeout=examples.DEFAULT_TIMEOUT)
         path.with_suffix(".expected.txt").write_text(examples.expected_output(snapshot), encoding="utf-8", newline="\n")
         inputs.append((path, snapshot))
     for language in LANGUAGES:
