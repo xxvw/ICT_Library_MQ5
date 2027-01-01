@@ -1,5 +1,18 @@
 # Python ML パイプラインガイド
 
+## MSNR 2.0 の学習
+
+[MSNRの学習ガイド（英語）](MSNR_PYTHON.md)で、確定足のCSVから特徴量を作成し、上位足と下位足のStorylineを使って学習する方法を説明しています。以下のデモはリポジトリ直下で実行できます。合成データを使うのでMT5は不要です。出力先には新しいディレクトリを指定してください。
+
+```sh
+python -m pip install -r Python/requirements-msnr.txt
+python Python/16_msnr.py demo --output-dir data/msnr-demo
+```
+
+実データでは `dataset` で教師データを作成し、`train` で元のOHLCファイルから学習できます。初期設定の目的変数は「4本後の終値が現在より1ティック以上高いか」です。末尾の正解が未確定の行と、学習時に正解が評価期間に重なる行を除外します。`predict` は保存したJSONモデルで最新の確定足を評価します。EAのJSONを入力する場合は、`--close` に `as_of` と同じ時点の終値を指定してください。
+
+以下は従来の15本のスクリプトとONNX連携についての説明です。
+
 ## 目次
 
 1. [概要](#概要)
