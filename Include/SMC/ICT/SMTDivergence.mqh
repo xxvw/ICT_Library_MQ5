@@ -17,16 +17,7 @@ void SmcClearSMT(SmcSnapshot &snapshot)
 bool SmcSMTStrictSwing(const MqlRates &rates[], const int pivot,
                        const int strength, const bool highSide)
   {
-   if(strength < 1 || pivot < strength || pivot + strength >= ArraySize(rates))
-      return false;
-   for(int distance = 1; distance <= strength; distance++)
-     {
-      if(highSide && (rates[pivot].high <= rates[pivot-distance].high ||
-                      rates[pivot].high <= rates[pivot+distance].high)) return false;
-      if(!highSide && (rates[pivot].low >= rates[pivot-distance].low ||
-                       rates[pivot].low >= rates[pivot+distance].low)) return false;
-     }
-   return true;
+   return SmcIsStrictSwing(rates,pivot,strength,highSide);
   }
 
 double SmcSMTCompanionExtreme(const MqlRates &companion[], const int &matches[],
