@@ -20,14 +20,14 @@ Use [SMC_DataExport](../Scripts/SMC_DataExport.mq5) with `InpExportOHLCV` to exp
 
 ## Replay historical candles
 
-Install `python -m pip install -r Python/requirements-data.txt` from the repository root. Start Python inside `Python/`.
+Install `python -m pip install -r Python/requirements-data.txt` from the repository root. Run the examples from the same directory. If your notebook runs inside `Python/`, use `common` in place of `Python.common`.
 
 ```python
-from common import DataLoader
-from common.msnr import MSNRConfig, build_features
+from Python.common import DataLoader
+from Python.common.msnr import MSNRConfig, build_features
 
-primary = DataLoader.load_from_csv("EURUSD_M15.csv")
-higher = DataLoader.load_from_csv("EURUSD_H4.csv")
+primary = DataLoader.load_from_csv("data/EURUSD_M15.csv")
+higher = DataLoader.load_from_csv("data/EURUSD_H4.csv")
 config = MSNRConfig("M15", tick_size=0.00001, higher_timeframe="H4")
 features = build_features(primary, config, higher)
 print(features[["support_count", "story_direction", "story_new_break"]].tail())
@@ -55,12 +55,10 @@ Distances use the close minus the nearest zone edge, with zero inside a zone. Eq
 For one observation, enable MSNR in the [export EA](MSNR.md#choose-an-export-mode). From the repository root, reuse the standard reader to validate the JSON before projecting its MSNR fields.
 
 ```python
-import sys
-sys.path.insert(0, "Python")
 from examples.python.read_snapshot import load_snapshot
-from common.msnr import snapshot_features
+from Python.common.msnr import snapshot_features
 
-snapshot = load_snapshot("EURUSD_M15.json")
+snapshot = load_snapshot("data/EURUSD_M15.json")
 row = snapshot_features(snapshot, close=1.08235, tick_size=0.00001)
 print(row.name, row["story_confirmed"])
 ```
@@ -87,10 +85,10 @@ python Python/16_msnr.py train --symbol EURUSD --csv data/EURUSD_M15.csv --timef
 
 ## Train in a notebook
 
-Inside `Python/`, reuse `primary`, `higher` and `config` from the replay example.
+From the project root, reuse `primary`, `higher` and `config` from the replay example.
 
 ```python
-from common.msnr import FEATURE_COLUMNS, MSNRModel, make_dataset, split_dataset, train
+from Python.common.msnr import FEATURE_COLUMNS, MSNRModel, make_dataset, split_dataset, train
 
 data = make_dataset(primary, config, higher, horizon=4, min_ticks=5)
 past, future = split_dataset(data, test_fraction=0.2)
