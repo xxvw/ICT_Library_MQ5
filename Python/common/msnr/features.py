@@ -74,3 +74,20 @@ def story_features(
         "story_age_minutes": (at - story.rejected).total_seconds() / 60 if story else 0,
         "story_distance_ticks": distance(story.parent, close) / tick if story else 0,
     }
+
+
+def feature_row(
+    at: pd.Timestamp,
+    close: float,
+    tick: float,
+    levels: list[Level],
+    story: Story | None,
+    story_ready: bool,
+) -> dict[str, float]:
+    row = level_counts(levels)
+    for name, side in (("support", 1), ("resistance", -1)):
+        level = nearest(levels, side, close)
+        for key, value in zone_features(level, close, tick, at).items():
+            row[f"{name}_{key}"] = value
+    row.update(story_features(story, story_ready, at, close, tick))
+    return row
