@@ -5,7 +5,9 @@
 - Work on a feature branch. Commit one completed unit, validate that commit locally,
   then push it before starting the next unit. Never push directly to `main`.
 - Open a PR targeting `main`, review its complete diff, resolve review findings,
-  and use squash merge only after required local validation succeeds.
+  and use Rebase and merge only after required local validation succeeds.
+- Write small commits with English messages. Split larger changes into focused
+  PRs of at most 100 commits each so GitHub can rebase them.
 - Use `python tools/check_all.py` for commit validation and install the shared hooks
   with `python tools/setup_hooks.py`. Missing tools or interrupted checks are failures.
 - Do not introduce GitHub hosted workflows. Publish `local/validation` with

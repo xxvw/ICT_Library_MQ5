@@ -93,7 +93,7 @@ void OnDeinit(const int reason) { smc.Clean(); }
 - [本地验证与开发](docs/DEVELOPMENT.md)。
 - [贡献指南](CONTRIBUTING.md)、[行为准则](CODE_OF_CONDUCT.md)、[安全问题报告](SECURITY.md) 和[变更记录](CHANGELOG.md)。
 
-所有变更都通过面向 `main` 的小型 PR 提交，并在 squash 合并前完成本地验证。每完成一个独立单元，先提交、验证并推送，再开始下一个单元。CI 在本地运行；无需 GitHub 托管或自托管运行器。
+所有变更都通过面向 `main` 的小型 PR 提交。本地验证通过后，使用 **Rebase and merge** 合并，保留每个提交。每完成一个独立单元，先提交、验证并推送，再开始下一个单元。CI 在本地运行；无需 GitHub 托管或自托管运行器。
 
 ```sh
 python -m pip install -r requirements-dev.txt

@@ -15,4 +15,4 @@ Describe the concrete problem and resulting behavior. Keep this PR to one purpos
 - [ ] Existing API compatibility and relevant documentation were checked.
 - [ ] The pushed PR head passed all required local checks.
 - [ ] `local/validation` was published for this exact head after push.
-- [ ] This PR will be squash merged into `main`.
+- [ ] This PR has at most 100 commits and will use **Rebase and merge** into `main`.

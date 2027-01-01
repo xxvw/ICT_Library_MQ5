@@ -1,10 +1,11 @@
 # Contributing
 
 Use a feature branch and a pull request for every change to `main`. Keep each PR to
-one purpose that can be reviewed, tested, and reverted independently. After each
-completed unit: commit, validate locally, and push before starting another unit.
-Review the final diff and resolve comments before squash merging. Maintainer
-self-review is permitted; external approval is not initially mandatory.
+one purpose that can be reviewed, tested, and reverted independently. Write small
+commits with English messages. Commit, validate locally, and push each completed
+unit before starting the next. Review the full diff and resolve comments before
+using **Rebase and merge**. Maintainers may self-review while the required
+approval count is zero.
 
 ## Local setup
 
@@ -87,14 +88,26 @@ the Python version, reader tool versions, and exact MetaEditor/terminal binary h
 If main advances, update the branch and run validation again. Reports are local
 maintainer attestations; GitHub credentials and the local environment must be trusted.
 
+## Merge into `main`
+
+Use **Rebase and merge** to keep each commit in the history of `main`. GitHub
+assigns new commit IDs during the merge. Keep the validation status on the
+tested PR head.
+
+GitHub [limits rebase merges to 100 commits per PR](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits#rebase-limits).
+Split larger changes into focused PRs. After each merge, fetch the latest
+`origin/main` and base the next PR on it. Validate and publish the status for
+each new PR head separately.
+
 ## Repository settings
 
 Maintainers configure `main` protection to require a PR, the `local/validation`
 status, an up-to-date branch, and resolution of review conversations. Apply these
 rules to administrators; disallow direct pushes, force pushes, and branch deletion.
-Set the required approving review count to zero during initial operation. Enable
-squash merging and disable merge commits and rebase merging. These server settings
-complement the local hook; installing a hook alone does not enforce remote policy.
+Set the required approving review count to zero during initial operation.
+Enable **Allow rebase merging** in the repository settings. Disable both
+**Allow squash merging** and **Allow merge commits**. These settings enforce
+the merge policy for all contributors.
 
 No GitHub hosted runner is required. Validation must run locally; never register a
 success for skipped tools or copy a status from a different commit.

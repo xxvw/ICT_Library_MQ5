@@ -95,7 +95,7 @@ La documentación en inglés es la referencia oficial del proyecto.
 - [Validación local y desarrollo](docs/DEVELOPMENT.md).
 - [Cómo contribuir](CONTRIBUTING.md), [código de conducta](CODE_OF_CONDUCT.md), [notificación de problemas de seguridad](SECURITY.md) e [historial de cambios](CHANGELOG.md).
 
-Todos los cambios se realizan mediante PR pequeñas dirigidas a `main`, con validación local antes de fusionar mediante squash. Crea un commit por cada unidad terminada, valídalo y súbelo antes de comenzar la siguiente. La integración continua se ejecuta localmente; no se requieren ejecutores alojados por GitHub ni autohospedados.
+Todos los cambios se realizan mediante PR pequeñas dirigidas a `main`. Tras la validación local, usa **Rebase and merge** para conservar cada commit. Crea un commit por cada unidad terminada, valídalo y súbelo antes de comenzar la siguiente. La integración continua se ejecuta localmente; no se requieren ejecutores alojados por GitHub ni autohospedados.
 
 ```sh
 python -m pip install -r requirements-dev.txt
