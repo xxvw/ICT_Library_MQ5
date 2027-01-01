@@ -177,6 +177,10 @@ void EngineTestOptionalInputs()
    EngineModuleIs(snapshot, ICT_SESSION_HIGH, SMC_STATUS_NOT_READY, "missing M1 is explicit");
 
    config.enableCalendar = false;
+   config.msnrHigherTimeframe = PERIOD_H1;
+   SmcUnavailableSnapshot(snapshot,config,"TEST",PERIOD_M1,SMC_STATUS_NOT_READY,"history");
+   EngineModuleIs(snapshot, MSNR_STORYLINE, SMC_STATUS_NOT_READY, "requested Storyline needs primary history");
+   config.msnrHigherTimeframe = PERIOD_CURRENT;
    config.smtSymbol = "COMPARE";
    TestAssert(!SmcEvaluateICT(rates, empty, empty, empty, empty, config,
                              "TEST", PERIOD_M1, 0.01, 0.1, 0.01, snapshot),
@@ -191,6 +195,7 @@ void EngineTestOptionalInputs()
                              "TEST", PERIOD_M1, 0.01, 0.1, 0.01, snapshot),
               "partial PO3 update does not return success");
    TestEqual(snapshot.status, SMC_STATUS_PARTIAL, "PO3 without accumulation history is partial");
+   EngineModuleIs(snapshot, MSNR_A, SMC_STATUS_DISABLED, "MSNR independent of calendar");
    EngineModuleIs(snapshot, ICT_PO3, SMC_STATUS_NOT_READY, "PO3 missing M1 is explicit");
   }
 
