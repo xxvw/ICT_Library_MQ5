@@ -43,6 +43,13 @@ private:
                                 parts.mon, parts.day, parts.hour, parts.min, parts.sec));
      }
 
+   static string TimeframeName(const ENUM_TIMEFRAMES timeframe)
+     {
+      string name = EnumToString(timeframe);
+      StringReplace(name, "PERIOD_", "");
+      return name;
+     }
+
    static bool ValidStatus(const ENUM_SMC_STATUS value)
      { return value >= SMC_STATUS_READY && value <= SMC_STATUS_DISABLED; }
 
@@ -166,8 +173,7 @@ public:
      {
       json = "";
       if(!Validate(snapshot)) return false;
-      string tf = EnumToString(snapshot.timeframe);
-      StringReplace(tf, "PERIOD_", "");
+      string tf = TimeframeName(snapshot.timeframe);
       string result = "{\"schema_version\":" + Quote(SMC_SNAPSHOT_SCHEMA_VERSION) +
          ",\"library_version\":" + Quote(SMC_LIB_VERSION) + ",\"symbol\":" + Quote(snapshot.symbol) +
          ",\"timeframe\":" + Quote(tf) + ",\"time_basis\":\"broker\",\"as_of\":" + Timestamp(snapshot.asOf) +
