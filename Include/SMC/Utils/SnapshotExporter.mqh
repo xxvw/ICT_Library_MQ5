@@ -107,7 +107,11 @@ private:
          ",\"enable_ifvg\":" + Boolean(config.enableIFVG) +
          ",\"enable_bpr\":" + Boolean(config.enableBPR) +
          ",\"enable_cs\":" + Boolean(config.enableCS) +
-         ",\"enable_vix\":" + Boolean(config.enableVIX) + ",\"sessions\":[";
+         ",\"enable_vix\":" + Boolean(config.enableVIX);
+      if(config.IsMSNREnabled()) json += ",\"enable_msnr\":true";
+      if(config.HasStoryline())
+         json += ",\"msnr_higher_timeframe\":" + Quote(TimeframeName(config.msnrHigherTimeframe));
+      json += ",\"sessions\":[";
       for(int i = 0; i < 3; i++)
         {
          if(i > 0) json += ",";
