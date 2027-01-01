@@ -38,16 +38,6 @@ void TestConfigContract()
    config.lookbackBars = 2000;
    TestEqual(config.WarmupBars(), 2033, "long lookback extends prior pivot horizon");
    config.Init();
-   TestAssert(!config.IsMSNREnabled(), "MSNR defaults off");
-   config.enableMSNR = true;
-   TestAssert(config.IsMSNREnabled() && !config.HasStoryline(), "single timeframe levels");
-   config.Init();
-   config.msnrHigherTimeframe = PERIOD_H4;
-   TestAssert(config.IsMSNREnabled() && config.HasStoryline(), "explicit higher timeframe enables both");
-   TestAssert(config.ValidateTimeframes(PERIOD_H1,error), "H4 above H1");
-   TestAssert(!config.ValidateTimeframes(PERIOD_H4,error), "equal timeframes rejected");
-   TestAssert(!config.ValidateTimeframes(PERIOD_D1,error), "inverted timeframes rejected");
-   config.Init();
    TestAssert(!config.IsSMTEnabled(), "SMT disabled without symbol");
    config.smtSymbol = "GBPUSD";
    TestAssert(config.IsSMTEnabled(), "comparison symbol enables SMT");
@@ -89,20 +79,10 @@ void TestSnapshotContract()
    TestAssert(SmcAppendRecord(snapshot, record), "same identity updates record");
    TestEqual(ArraySize(snapshot.records), 1, "upsert retains unique identity");
    TestAssert(snapshot.records[0].state == "TESTED", "upsert stores latest lifecycle");
-   SmcRecord latest;
-   record.id = "inactive";
-   record.active = false;
-   TestAssert(SmcAppendRecord(snapshot, record), "append a later inactive record");
-   TestAssert(snapshot.Latest(ICT_FVG,latest) && latest.id != "inactive", "active by default");
-   TestAssert(snapshot.Latest(ICT_FVG,latest,false) && latest.id == "inactive", "include inactive records");
-   TestAssert(!snapshot.Latest(ICT_MSS,latest) && latest.id == "", "miss clears stale record");
    record.lower = 1.12;
    TestAssert(!SmcAppendRecord(snapshot, record), "reversed bounds rejected");
    TestAssert(SmcSetModuleStatus(snapshot, ICT_FVG, SMC_STATUS_READY), "module inserted");
-   TestAssert(snapshot.IsReady(ICT_FVG), "ready module is available");
-   TestAssert(!snapshot.IsReady(ICT_BPR), "absent module is unavailable");
    TestAssert(SmcSetModuleStatus(snapshot, ICT_FVG, SMC_STATUS_PARTIAL, 0, true, "capped"), "module updated");
-   TestAssert(!snapshot.IsReady(ICT_FVG), "partial module is unavailable");
    TestEqual(ArraySize(snapshot.modules), 1, "module identity unique");
    TestAssert(snapshot.modules[0].truncated && snapshot.modules[0].message == "capped", "module metadata updated");
   }

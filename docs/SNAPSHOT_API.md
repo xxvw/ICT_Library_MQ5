@@ -11,8 +11,6 @@ bool Init(const string symbol, const ENUM_TIMEFRAMES timeframe,
           const SmcConfig &config);
 bool Update();
 bool GetSnapshot(SmcSnapshot &snapshot) const;
-bool GetLatest(const ENUM_SMC_CONCEPT concept, SmcRecord &record,
-               const bool activeOnly = true) const;
 ENUM_SMC_STATUS GetStatus() const;
 void Clean();
 ```
@@ -20,14 +18,6 @@ void Clean();
 `SmcConfig`, `SmcSnapshot`, `SmcRecord`, and `SmcModuleStatus` are defined in `Include/SMC/Core/SmcSnapshot.mqh`. Initialize configuration with `SetDefaults()` and optionally call `Validate(reason)` before `Init()`. Invalid configuration makes initialization fail; the reason is suitable for a diagnostic log.
 
 `GetSnapshot()` copies the current snapshot into the supplied variable. Its boolean reports whether an update has produced a snapshot, including an unavailable or failed snapshot. It does **not** assert that the snapshot is ready. `Update()` returns `true` only when the resulting status is `SMC_STATUS_READY`.
-
-## Reading one concept
-
-`smc.GetLatest(ICT_IFVG, record)` copies the most recently confirmed active record from a ready module. It can succeed during a partial update if that module is ready. It returns false before an update, on an error, for an unavailable module or when no record matches. On failure it resets the output record. Pass `false` as the third argument to include inactive records.
-
-For a full snapshot, `snapshot.ModuleIndex(concept)` returns the index in `modules` or -1. Check `snapshot.IsReady(concept)` before calling `snapshot.Latest(concept, record)`. This lookup filters the finalized records without checking availability. Both lookup methods select by confirmation order, so a retest of an older zone does not move it ahead of newer formations.
-
-The [MSNR example](MSNR.md) shows how to use `config.enableMSNR` and `config.msnrHigherTimeframe` with these methods.
 
 ## Minimal data-only EA
 
@@ -79,7 +69,7 @@ void OnTick()
 void OnDeinit(const int reason) { smc.Clean(); }
 ```
 
-This example places no orders. Each update evaluates the supplied history. Consumers that emit notifications should deduplicate using record IDs and lifecycle timestamps. `Clean()` removes drawing objects; object destruction releases owned resources. Do not treat calling `Clean()` as a successful new evaluation.
+This example places no orders. The manager handles evaluation caching; a consumer that emits notifications should also deduplicate using record IDs and lifecycle timestamps. `Clean()` removes drawing objects; object destruction releases owned resources. Do not treat calling `Clean()` as a successful new evaluation.
 
 ## Readiness and failure handling
 

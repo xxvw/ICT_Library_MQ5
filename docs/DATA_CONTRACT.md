@@ -26,9 +26,7 @@ A module entry contains `concept`, `status`, `as_of`, `truncated`, and `message`
 
 ## Configuration
 
-The original configuration fields are required in JSON, even when they equal the defaults. The schema's `default` annotations document defaults; consumers must not use them to repair an incomplete file.
-
-[MSNR 2.0](MSNR.md) is optional. With defaults, the exporter omits the MSNR settings and disabled MSNR modules so existing JSON consumers see the original concept list. Typed snapshots still report the four disabled modules. Enabling levels adds `enable_msnr: true` to `config` and exposes `MSNR_A`, `MSNR_V`, `MSNR_GAP` and `MSNR_STORYLINE`. Storyline stays disabled unless `msnr_higher_timeframe` is present, for example `"H4"`. Update readers with fixed concept lists before enabling MSNR. The bundled readers accept both formats.
+All configuration fields are required in JSON, even when they equal the defaults. The schema's `default` annotations document defaults; consumers must not use them to repair an incomplete file.
 
 `SmcConfig::WarmupBars()` derives additional history from detector dependencies. It uses the larger of the zone ancestry horizon (including both the original FVG and derived IFVG lifetimes) and the bounded prior-pivot horizon needed by MSS and SMT. This history precedes the visible `lookback_bars` evaluation window and changes with configuration.
 

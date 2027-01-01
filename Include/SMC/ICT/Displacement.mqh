@@ -2,7 +2,6 @@
 #ifndef __SMC_ICT_DISPLACEMENT_MQH__
 #define __SMC_ICT_DISPLACEMENT_MQH__
 
-#include "../Core/ClosedBars.mqh"
 #include "../Core/SmcSnapshot.mqh"
 
 // A candidate never contributes to its own baseline. Flat baselines and
@@ -28,12 +27,51 @@ bool SmcIsDisplacement(const MqlRates &rates[], const int index,
           body / range + 1e-8 >= config.displacementBodyFraction;
   }
 
+// Call only once the entire right-hand confirmation window has closed.
+// Equal highs/lows do not create a swing.
+bool SmcIsStrictSwing(const MqlRates &rates[], const int pivot,
+                      const int strength, const bool highSide)
+  {
+   if(strength < 1 || pivot < strength || pivot + strength >= ArraySize(rates))
+      return false;
+   for(int offset = 1; offset <= strength; offset++)
+     {
+      if(highSide && (rates[pivot].high <= rates[pivot-offset].high ||
+                     rates[pivot].high <= rates[pivot+offset].high)) return false;
+      if(!highSide && (rates[pivot].low >= rates[pivot-offset].low ||
+                      rates[pivot].low >= rates[pivot+offset].low)) return false;
+     }
+   return true;
+  }
+
+// Each pure evaluation replaces only its own concept; unrelated results stay.
+void SmcClearPatternRecords(SmcSnapshot &snapshot, const ENUM_SMC_CONCEPT concept)
+  {
+   int retained = 0;
+   for(int i = 0; i < ArraySize(snapshot.records); i++)
+      if(snapshot.records[i].concept != concept)
+        {
+         if(retained != i) snapshot.records[retained] = snapshot.records[i];
+         retained++;
+        }
+   ArrayResize(snapshot.records, retained);
+  }
+
 bool SmcPatternInputsValid(const MqlRates &rates[], const SmcConfig &config,
                            const ENUM_TIMEFRAMES timeframe, const double tick)
   {
    string reason;
-   return config.Validate(reason) && PeriodSeconds(timeframe) > 0 &&
-          MathIsValidNumber(tick) && tick > 0 && SmcValidBars(rates);
+   if(!config.Validate(reason) || PeriodSeconds(timeframe) <= 0 ||
+      !MathIsValidNumber(tick) || tick <= 0 || ArrayGetAsSeries(rates)) return false;
+   for(int i = 0; i < ArraySize(rates); i++)
+     {
+      if(rates[i].time <= 0 || (i > 0 && rates[i].time <= rates[i-1].time) ||
+         !MathIsValidNumber(rates[i].open) || !MathIsValidNumber(rates[i].close) ||
+         !MathIsValidNumber(rates[i].high) || !MathIsValidNumber(rates[i].low) ||
+         rates[i].high < MathMax(rates[i].open, rates[i].close) ||
+         rates[i].low > MathMin(rates[i].open, rates[i].close)) return false;
+     }
+   return true;
   }
 
 void SmcDetectDisplacement(const MqlRates &rates[], const SmcConfig &config,

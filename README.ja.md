@@ -12,7 +12,6 @@ MT5でSmart Money Concepts（SMC）とInner Circle Trader（ICT）のパター�
 | --- | --- |
 | 構造とゾーン | 確定スイング、BOS、CHoCH、Order Block、FVG、Breaker Block、Liquidity、Premium/Discount、OTE、セッション |
 | 追加のICTパターン | Displacement、MSS、IFVG、BPR、前日・前週・完了セッションの高安、ブローカー基準の日次・週次始値ギャップ、SMT Divergence、Power of Three |
-| [MSNR 2.0](docs/MSNR.md) | A・V・GAPの鮮度、役割転換、再テスト、2つの時間足を使ったStoryline |
 | データ取得 | `SmcConfig`、`SmcSnapshot`、概念ごとの取得状態、安定したレコードID、ライフサイクル状態、UTF-8 JSON、既存CSV出力 |
 | サンプル | 発注しないスナップショット出力EA、6言語のJSON読み取りコード、既存のVisualizerと売買サンプルEA |
 | オプション分析 | 通貨強弱、ヒストリカルボラティリティ、Python学習スクリプト、ONNXユーティリティ |
@@ -23,19 +22,6 @@ MT5でSmart Money Concepts（SMC）とInner Circle Trader（ICT）のパター�
 2. `Include/SMC/`を`MQL5/Include/SMC/`に、`Experts/SMC_Snapshot_Export.mq5`を`MQL5/Experts/`にコピーします。
 3. MetaEditorで出力EAをコンパイルし、チャートに適用してエキスパートログを確認します。このEAは足の確定後にスナップショットを出力し、発注しません。
 4. MT5の共有ディレクトリ`Terminal/Common/Files/`に出力されたJSONを、下記のサンプルで読み取ります。
-
-### MSNR 2.0
-
-| 15分足で取得する内容 | `SMC_Snapshot_Export` | `SmcConfig` |
-| --- | --- | --- |
-| A・V・GAPの水平線のみ | `InpEnableMSNR = true` | `config.enableMSNR = true;` |
-| 水平線と4時間足のStoryline | `InpMSNRHigher = PERIOD_H4` | `config.msnrHigherTimeframe = PERIOD_H4;` |
-
-初期設定ではMSNRは無効です。取得したい内容の行を選び、出力EAまたは自作EAの設定を使います。自作EAでは `config.SetDefaults()` と `smc.Init()` の間に設定を追加してください。上位足には分析対象より長い時間足を指定します。[判定条件とEAの実装例（英語）](docs/MSNR.md)
-
-EURUSDの15分足の場合、既定の出力先は `Terminal/Common/Files/SMC_Export/EURUSD_M15.json` です。読み取りサンプルに `--concept MSNR_STORYLINE` を付けると、Storylineだけを表示できます。`PENDING` は4時間足で反発を検出した段階、`CONFIRMED` はその後の15分足の終値で対象の水平線を突破した段階です。
-
-### 初期設定を使ったMQL5の例
 
 MQL5から利用する場合は、設定を初期化し、更新の成功とスナップショットの状態を確認します。
 

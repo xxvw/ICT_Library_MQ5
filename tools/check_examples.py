@@ -308,9 +308,6 @@ def verify_cli(command: list[str], root: Path, fixture: Path, snapshot: dict[str
         success(path, reference.read_bytes().decode("utf-8"))
         success(path, expected_output(actual, "IFVG", "bearish"),
                 "--concept", "IFVG", "--direction", "bearish")
-        if any(record["concept"] == "MSNR_STORYLINE" for record in actual["records"]):
-            success(path, expected_output(actual, "MSNR_STORYLINE", "bullish"),
-                    "--concept", "MSNR_STORYLINE", "--direction", "bullish")
     return assertions
 
 

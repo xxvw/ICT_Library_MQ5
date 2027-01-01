@@ -4,8 +4,6 @@
 
 These are the library's reproducible numerical definitions of ICT-related concepts. ICT terminology is discretionary; these rules document this implementation rather than claiming a universal definition or a trading result. Settings are exposed through `SmcConfig`.
 
-For Malaysian support and resistance see the [MSNR 2.0 rules](MSNR.md). The optional two-timeframe detector uses its own A and V body levels, independent of ICT swings and opening gaps.
-
 ## Evaluation and time
 
 - Evaluate only closed candles, in chronological order. The default output horizon is 500 candles; dependency warmup is requested separately using `SmcConfig.WarmupBars()`.

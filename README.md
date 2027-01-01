@@ -12,7 +12,6 @@ Detection uses closed candles and broker time. Numerical rules are explicit, con
 | --- | --- |
 | Structure and zones | Confirmed swings, BOS, CHoCH, order blocks, FVG, breaker blocks, liquidity, premium/discount, OTE, and sessions |
 | Additional ICT patterns | Displacement, MSS, IFVG, BPR, previous-day/week and completed-session highs/lows, broker daily/weekly opening gaps, SMT divergence, and Power of Three |
-| [MSNR 2.0](docs/MSNR.md) | A, V and GAP levels, freshness, role reversals, retests and two-timeframe Storyline |
 | Data access | `SmcConfig`, `SmcSnapshot`, per-concept readiness, stable record IDs, lifecycle states, UTF-8 JSON, and existing CSV export |
 | Examples | A snapshot-export EA that places no orders; six external-language JSON readers; existing visualizer and sample trading EA |
 | Optional analysis | Currency strength, historical-volatility analysis, Python training scripts, and ONNX utilities |
@@ -23,19 +22,6 @@ Detection uses closed candles and broker time. Numerical rules are explicit, con
 2. Copy `Include/SMC/` into `MQL5/Include/SMC/` and `Experts/SMC_Snapshot_Export.mq5` into `MQL5/Experts/`.
 3. Compile the export EA in MetaEditor, attach it to a chart, and inspect its Experts log. It exports a new snapshot when a candle closes without placing trades.
 4. Read the JSON file in MT5's shared `Terminal/Common/Files/` directory with one of the examples below.
-
-### MSNR 2.0
-
-| Output on M15 | `SMC_Snapshot_Export` | `SmcConfig` |
-| --- | --- | --- |
-| A, V and GAP levels only | `InpEnableMSNR = true` | `config.enableMSNR = true;` |
-| Levels and H4 Storyline | `InpMSNRHigher = PERIOD_H4` | `config.msnrHigherTimeframe = PERIOD_H4;` |
-
-MSNR is off by default. Choose one row and use the column for your integration. In a custom EA, apply the setting after `config.SetDefaults()` and before `smc.Init()`. The higher timeframe must exceed the primary timeframe. [See the rules and EA example](docs/MSNR.md).
-
-For EURUSD on M15, the default output is `Terminal/Common/Files/SMC_Export/EURUSD_M15.json`. Filter the reader with `--concept MSNR_STORYLINE`. A `PENDING` record marks the H4 rejection. Only `CONFIRMED` means a later M15 close broke the target level.
-
-### MQL5 example with default settings
 
 For MQL5 integration, initialize a configuration and check both update success and snapshot status:
 

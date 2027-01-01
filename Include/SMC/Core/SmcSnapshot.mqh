@@ -5,7 +5,7 @@
 #include "SmcTypes.mqh"
 
 #define SMC_SNAPSHOT_SCHEMA_VERSION "1.0"
-#define SMC_CONCEPT_COUNT 29
+#define SMC_CONCEPT_COUNT 25
 
 enum ENUM_SMC_STATUS
   {
@@ -23,14 +23,8 @@ enum ENUM_SMC_CONCEPT
    ICT_BREAKER, ICT_DISPLACEMENT, ICT_MSS, ICT_IFVG, ICT_BPR,
    ICT_PREVIOUS_DAY_HIGH, ICT_PREVIOUS_DAY_LOW, ICT_PREVIOUS_WEEK_HIGH,
    ICT_PREVIOUS_WEEK_LOW, ICT_SESSION_HIGH, ICT_SESSION_LOW,
-   ICT_DAILY_GAP, ICT_WEEKLY_GAP, ICT_SMT, ICT_PO3,
-   MSNR_A, MSNR_V, MSNR_GAP, MSNR_STORYLINE
+   ICT_DAILY_GAP, ICT_WEEKLY_GAP, ICT_SMT, ICT_PO3
   };
-
-bool SmcIsMSNR(const ENUM_SMC_CONCEPT concept)
-  {
-   return concept >= MSNR_A && concept <= MSNR_STORYLINE;
-  }
 
 string SmcConceptName(const ENUM_SMC_CONCEPT concept)
   {
@@ -60,10 +54,6 @@ string SmcConceptName(const ENUM_SMC_CONCEPT concept)
       case ICT_DAILY_GAP: return "DAILY_GAP";
       case ICT_WEEKLY_GAP: return "WEEKLY_GAP";
       case ICT_SMT: return "SMT";
-      case MSNR_A: return "MSNR_A";
-      case MSNR_V: return "MSNR_V";
-      case MSNR_GAP: return "MSNR_GAP";
-      case MSNR_STORYLINE: return "MSNR_STORYLINE";
       case ICT_PO3: return "PO3";
      }
    return "UNKNOWN";
@@ -150,8 +140,6 @@ struct SmcConfig
    bool   enableCS;
    bool   enableVIX;
    SmcSessionConfig sessions[3];
-   bool   enableMSNR;
-   ENUM_TIMEFRAMES msnrHigherTimeframe;
 
    void SetDefaults()
      {
@@ -177,8 +165,6 @@ struct SmcConfig
       enableBPR = true;
       enableCS = false;
       enableVIX = false;
-      enableMSNR = false;
-      msnrHigherTimeframe = PERIOD_CURRENT;
       sessions[0].name = "Asian";
       sessions[0].startMinute = 0;
       sessions[0].endMinute = 480;
@@ -195,10 +181,6 @@ struct SmcConfig
    // Supplying a comparison symbol opts into SMT without a second switch.
    bool IsSMTEnabled() const { return enableSMT || smtSymbol != ""; }
 
-   // An explicit higher timeframe enables both levels and Storyline.
-   bool HasStoryline() const { return msnrHigherTimeframe != PERIOD_CURRENT; }
-   bool IsMSNREnabled() const { return enableMSNR || HasStoryline(); }
-
    // Finite, conservative dependency horizon before the visible lookback.
    // Keep FVG and derived IFVG lifetimes, opposite FVG window, swing confirmation,
    // displacement baseline, SMT pivot neighborhood and PO3 expiry window.
@@ -211,19 +193,6 @@ struct SmcConfig
       int pivotDependency = lookbackBars + 2 * swingStrength + displacementBaseline +
                             2 * smtRadius + 1;
       return zoneDependency > pivotDependency ? zoneDependency : pivotDependency;
-     }
-
-   // Legacy probability baselines need at least 23 extra candles.
-   int EvaluationBars() const { return lookbackBars + MathMax(WarmupBars(),23); }
-
-   bool ValidateTimeframes(const ENUM_TIMEFRAMES primary, string &reason) const
-     {
-      if(PeriodSeconds(primary) <= 0)
-         reason = "Invalid timeframe";
-      else if(HasStoryline() && PeriodSeconds(msnrHigherTimeframe) <= PeriodSeconds(primary))
-         reason = "MSNR requires a timeframe above the primary timeframe";
-      else reason = "";
-      return reason == "";
      }
 
    bool Validate(string &reason) const
@@ -348,32 +317,6 @@ struct SmcSnapshot
    SmcModuleStatus modules[];
    SmcRecord records[];
 
-   int ModuleIndex(const ENUM_SMC_CONCEPT concept) const
-     {
-      for(int i = 0; i < ArraySize(modules); i++)
-         if(modules[i].concept == concept) return i;
-      return -1;
-     }
-
-   bool IsReady(const ENUM_SMC_CONCEPT concept) const
-     {
-      int i = ModuleIndex(concept);
-      return i >= 0 && modules[i].status == SMC_STATUS_READY;
-     }
-
-   // Finalized records are ordered by confirmation time. Clear stale output on a miss.
-   bool Latest(const ENUM_SMC_CONCEPT concept, SmcRecord &result, const bool activeOnly = true) const
-     {
-      for(int i = ArraySize(records)-1; i >= 0; i--)
-         if(records[i].concept == concept && (!activeOnly || records[i].active))
-           {
-            result = records[i];
-            return true;
-           }
-      result.Init();
-      return false;
-     }
-
    void Reset()
      {
       symbol = "";
@@ -397,19 +340,6 @@ string SmcRecordId(const ENUM_SMC_CONCEPT concept, const string symbol,
    return SmcConceptName(concept) + "|" + IntegerToString(StringLen(symbol)) + ":" + symbol +
           "|" + IntegerToString((int)timeframe) + "|" + IntegerToString((long)sourceTime) +
           "|" + IntegerToString(direction) + "|" + IntegerToString(StringLen(parent)) + ":" + parent;
-  }
-
-// Each pure evaluation replaces only its own concept; unrelated results stay.
-void SmcClearPatternRecords(SmcSnapshot &snapshot, const ENUM_SMC_CONCEPT concept)
-  {
-   int retained = 0;
-   for(int i = 0; i < ArraySize(snapshot.records); i++)
-      if(snapshot.records[i].concept != concept)
-        {
-         if(retained != i) snapshot.records[retained] = snapshot.records[i];
-         retained++;
-        }
-   ArrayResize(snapshot.records, retained);
   }
 
 // Upsert by ID: repeating the same evaluation cannot duplicate a record.
@@ -436,7 +366,9 @@ bool SmcSetModuleStatus(SmcSnapshot &snapshot, const ENUM_SMC_CONCEPT concept,
                         const bool truncated = false, const string message = "")
   {
    int count = ArraySize(snapshot.modules);
-   int index = snapshot.ModuleIndex(concept);
+   int index = -1;
+   for(int i = 0; i < count; i++)
+      if(snapshot.modules[i].concept == concept) { index = i; break; }
    if(index < 0)
      {
       if(ArrayResize(snapshot.modules, count + 1) != count + 1) return false;
