@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+from dataclasses import asdict, dataclass
 from math import isfinite
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -54,3 +56,36 @@ class MSNRModel:
         return pd.Series(
             np.exp(-np.logaddexp(0, -z)), index=features.index, name="p_up"
         )
+
+    def save(self, path: str | Path) -> None:
+        """Create a portable data-only file without replacing an existing model."""
+        payload = {
+            "format": "msnr-logistic-v1",
+            "columns": FEATURE_COLUMNS,
+            **asdict(self),
+        }
+        text = json.dumps(payload, indent=2, allow_nan=False) + "\n"
+        output = Path(path)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("x", encoding="utf-8") as handle:
+            handle.write(text)
+
+    @classmethod
+    def load(cls, path: str | Path) -> MSNRModel:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        if (
+            not isinstance(payload, dict)
+            or payload.pop("format", None) != "msnr-logistic-v1"
+        ):
+            raise ValueError("Unsupported MSNR model format")
+        if payload.pop("columns", None) != list(FEATURE_COLUMNS):
+            raise ValueError("Incompatible MSNR model columns")
+        try:
+            payload["config"] = MSNRConfig(**payload["config"])
+            for key in ("mean", "scale", "weights"):
+                if not isinstance(payload[key], list):
+                    raise TypeError(f"Expected an array for {key}")
+                payload[key] = tuple(payload[key])
+            return cls(**payload)
+        except (KeyError, TypeError, OverflowError) as exc:
+            raise ValueError("Invalid MSNR model fields") from exc
