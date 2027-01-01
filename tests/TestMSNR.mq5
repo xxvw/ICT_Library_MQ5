@@ -1,0 +1,27 @@
+#property strict
+#include "TestHarness.mqh"
+#include <SMC/Core/IctEngine.mqh>
+
+void MSNRBar(MqlRates &bar,const int minute,const double start,const double finish,
+             const double low,const double high)
+  {
+   ZeroMemory(bar);
+   bar.time = D'2026.01.05 00:00' + minute*60;
+   bar.open = start;
+   bar.close = finish;
+   bar.low = low;
+   bar.high = high;
+  }
+
+void OnStart()
+  {
+   TestBegin("MSNR");
+   MqlRates up,down,bar;
+   MSNRBar(up,0,100,105,98,108);
+   MSNRBar(down,1,105,101,99,109);
+   SmcRecord level;
+   TestAssert(SmcMSNRLevel(up,down,"TEST",PERIOD_M1,level),"A resistance detected");
+   TestAssert(level.concept == MSNR_A && level.direction == -1,"A starts as resistance");
+   TestAssert(level.lower == 105 && level.upper == 105,"A ignores both wick extremes");
+   TestFinish();
+  }
