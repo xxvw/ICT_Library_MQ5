@@ -49,3 +49,14 @@ class SnapshotTests(unittest.TestCase):
         expected = build_features(data, MSNRConfig("M1", 0.01)).iloc[0]
         actual = snapshot_features(snapshot(), close=102, tick_size=0.01)
         pd.testing.assert_series_equal(actual, expected)
+
+    def test_bad_modules(self):
+        for change in [
+            dict(status="NOT_READY"),
+            dict(status="DISABLED"),
+            dict(as_of=None),
+        ]:
+            data = snapshot()
+            data["modules"][0].update(change)
+            with self.assertRaises(ValueError):
+                snapshot_features(data, close=102, tick_size=0.01)
