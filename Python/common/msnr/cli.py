@@ -12,6 +12,7 @@ import pandas as pd
 from ..data_loader import DataLoader
 from .bars import MSNRConfig
 from .dataset import make_dataset
+from .model import MSNRModel
 from .replay import build_features
 from .training import train
 
@@ -110,6 +111,23 @@ def fit_model(args: argparse.Namespace) -> dict:
     }
 
 
+def predict(args: argparse.Namespace) -> dict:
+    model = MSNRModel.load(args.model)
+    if args.symbol != model.symbol:
+        raise ValueError("CSV symbol differs from the fitted model")
+    features = build_features(*read_bars(args, model.config)).tail(1)
+    at = features.index[0].isoformat()
+    score = float(model.predict_proba(features).iloc[0])
+    return {
+        "symbol": model.symbol,
+        "timeframe": model.config.timeframe,
+        "as_of": at,
+        "horizon": model.horizon,
+        "min_ticks": model.min_ticks,
+        "p_up": score,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -145,6 +163,14 @@ def main(argv: list[str] | None = None) -> int:
         help="New CSV for held-out probabilities and actual labels",
     )
     fit.set_defaults(run=fit_model)
+    score = commands.add_parser(
+        "predict", help="Score the last completed candle with a saved model"
+    )
+    score.add_argument("--model", required=True, type=Path)
+    score.add_argument("--csv", required=True, type=Path)
+    score.add_argument("--symbol", required=True)
+    score.add_argument("--higher-csv", type=Path)
+    score.set_defaults(run=predict)
     args = parser.parse_args(argv)
     try:
         report = args.run(args)
