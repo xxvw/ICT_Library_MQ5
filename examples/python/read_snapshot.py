@@ -22,6 +22,7 @@ CONCEPTS = {
     "BPR", "PREVIOUS_DAY_HIGH", "PREVIOUS_DAY_LOW", "PREVIOUS_WEEK_HIGH",
     "PREVIOUS_WEEK_LOW", "SESSION_HIGH", "SESSION_LOW", "DAILY_GAP", "WEEKLY_GAP",
     "SMT", "PO3",
+    "MSNR_A", "MSNR_V", "MSNR_GAP", "MSNR_STORYLINE",
 }
 POSITIVE_INTEGERS = (
     "lookback_bars", "max_records_per_concept", "swing_strength", "displacement_baseline",
