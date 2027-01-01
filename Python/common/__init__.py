@@ -13,12 +13,12 @@ Modules:
 
 from importlib import import_module
 
-from common.paths import default_model_dir, resolve_output_dir
+from .paths import default_model_dir, resolve_output_dir
 
 _EXPORT_MODULES = {
-    "DataLoader": "common.data_loader",
-    "FeatureEngineer": "common.feature_base",
-    "ModelTrainer": "common.model_utils",
+    "DataLoader": ".data_loader",
+    "FeatureEngineer": ".feature_base",
+    "ModelTrainer": ".model_utils",
 }
 
 
@@ -26,7 +26,7 @@ def __getattr__(name):
     """Load independent public helpers without requiring optional ML packages."""
     if name not in _EXPORT_MODULES:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    value = getattr(import_module(_EXPORT_MODULES[name]), name)
+    value = getattr(import_module(_EXPORT_MODULES[name], __name__), name)
     globals()[name] = value
     return value
 
