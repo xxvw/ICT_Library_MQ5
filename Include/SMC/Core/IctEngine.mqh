@@ -211,8 +211,18 @@ bool SmcEvaluateWithHigher(const MqlRates &rates[],const MqlRates &daily[],const
    SmcDetectCalendar(rates,daily,weekly,minutes,config,symbol,timeframe,tick,snapshot,coverageStart,coverageEnd);
    SmcDetectSMT(rates,companion,config,symbol,timeframe,tick,companionTick,snapshot);
    SmcDetectPO3(rates,minutes,config,symbol,timeframe,tick,snapshot,coverageStart,coverageEnd);
-   SmcDetectMSNRLevels(rates,snapshot,tick);
-   SmcDetectMSNRStoryline(rates,higher,snapshot,tick);
+   // A fresh snapshot cannot contain stale MSNR records. Avoid scanning
+   // every ICT record four times when the extension is disabled.
+   if(config.IsMSNREnabled())
+     {
+      SmcDetectMSNRLevels(rates,snapshot,tick);
+      SmcDetectMSNRStoryline(rates,higher,snapshot,tick);
+     }
+   else
+     {
+      SmcMSNRLevelStatus(snapshot,SMC_STATUS_DISABLED,0,"Disabled by configuration");
+      SmcSetModuleStatus(snapshot,MSNR_STORYLINE,SMC_STATUS_DISABLED,0,false,"Disabled by configuration");
+     }
    SmcFinalizeSnapshot(snapshot,rates);
    return snapshot.status == SMC_STATUS_READY;
   }
